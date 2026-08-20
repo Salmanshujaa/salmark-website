@@ -1,7 +1,19 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  experimental: {
+    serverActions: {
+      bodySizeLimit: "500mb",
+    },
+  },
+
+  logging: {
+    fetches: {
+      fullUrl: true,
+    },
+  },
 };
+
+console.log("NEXT CONFIG LOADED");
 
 export default nextConfig;
