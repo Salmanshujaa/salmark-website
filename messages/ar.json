@@ -1,0 +1,169 @@
+{
+  "navbar": {
+    "home": "الرئيسية",
+    "products": "المنتجات",
+    "categories": "الأقسام",
+    "about": "عن SALMARK",
+    "contact": "تواصل معنا",
+    "quote": "طلب عرض سعر",
+    "search": "ابحث عن الموديل",
+    "searchImage": "البحث بالصورة",
+    "favorites": "المفضلة",
+    "quoteButton": "عرض السعر"
+  },
+
+  "home": {
+  "eyebrow": "مجوهرات وإكسسوارات بالجملة",
+  "title": "مجوهرات فاخرة من الصين إلى العالم",
+  "description": "اكتشف أكثر من 2000 تصميم من المجوهرات بأسعار الجملة، وتوريد مباشر من المصانع، وحلول شحن إلى جميع أنحاء العالم.",
+  "browse": "تصفح المنتجات",
+  "quote": "طلب عرض سعر",
+  "categories": "استكشف الأقسام",
+  "popular": "🔥 الأكثر طلبًا",
+  "newArrivals": "✨ أحدث المنتجات",
+  "latest": "أحدث المنتجات"
+},
+
+  "footer": {
+  "description": "منصة B2B عالمية للجملة في مجال المجوهرات والإكسسوارات",
+  "quickLinks": "روابط سريعة",
+  "contact": "تواصل معنا",
+  "email": "البريد الإلكتروني",
+  "home": "الرئيسية",
+  "products": "المنتجات",
+  "categories": "الأقسام",
+  "about": "عن SALMARK",
+  "contactLink": "تواصل معنا",
+  "copyright": "© 2026 SALMARK. جميع الحقوق محفوظة."
+},
+
+"productCard": {
+  "noImage": "لا توجد صورة",
+  "model": "الموديل",
+  "wholesalePrice": "سعر الجملة",
+  "moq": "الحد الأدنى للطلب",
+  "pcs": "قطعة",
+  "view": "عرض",
+  "quote": "طلب عرض سعر"
+},
+
+"productsPage": {
+  "title": "المنتجات",
+  "description": "تصفح مجوهراتنا وإكسسواراتنا بالجملة.",
+  "search": "ابحث عن منتج...",
+  "allCategories": "جميع الأقسام",
+  "minPrice": "الحد الأدنى للسعر",
+  "maxPrice": "الحد الأقصى للسعر",
+  "filter": "تصفية",
+  "noProducts": "لم يتم العثور على منتجات",
+  "tryAnother": "جرّب بحثًا أو فلترًا آخر.",
+  "previous": "السابق",
+  "next": "التالي",
+  "page": "صفحة",
+  "of": "من"
+},
+
+"productDetails": {
+  "model": "الموديل",
+  "wholesalePrice": "سعر الجملة",
+  "minimumOrder": "الحد الأدنى للطلب",
+  "pcs": "قطعة",
+  "supply": "التوريد",
+  "factory": "المصنع",
+  "description": "الوصف",
+  "specifications": "المواصفات",
+  "availableColorsModels": "الألوان والموديلات المتوفرة"
+},
+
+"quotePage": {
+  "title": "فاتورة عرض السعر",
+  "empty": "قائمة عرض السعر فارغة",
+  "browseProducts": "تصفح المنتجات",
+  "image": "الصورة",
+  "model": "الموديل",
+  "product": "المنتج",
+  "unitPrice": "سعر الوحدة",
+  "quantity": "الكمية",
+  "lineTotal": "الإجمالي",
+  "action": "الإجراء",
+  "noImage": "لا توجد صورة",
+  "viewProduct": "عرض المنتج",
+  "remove": "حذف",
+  "totalProducts": "إجمالي المنتجات",
+  "totalQuantity": "إجمالي الكمية",
+  "grandTotal": "الإجمالي الكلي",
+  "continueShopping": "متابعة التسوق"
+},
+
+"quoteForm": {
+  "customerInformation": "معلومات العميل",
+  "fullName": "الاسم الكامل *",
+  "companyName": "اسم الشركة",
+  "whatsapp": "رقم الواتساب *",
+  "email": "البريد الإلكتروني (اختياري)",
+  "notes": "ملاحظات",
+  "submitting": "جارٍ الإرسال...",
+  "submitRequest": "إرسال الطلب",
+  "requiredFields": "يرجى تعبئة جميع الحقول المطلوبة.",
+  "emptyQuote": "قائمة عرض السعر فارغة.",
+  "success": "تم إرسال الطلب بنجاح.",
+  "failed": "فشل إرسال الطلب."
+},
+
+
+"productDetails": {
+  "model": "الموديل",
+  "wholesalePrice": "سعر الجملة",
+  "minimumOrder": "الحد الأدنى للطلب",
+  "pcs": "قطعة",
+  "supply": "التوريد",
+  "factory": "المصنع",
+  "description": "الوصف",
+  "specifications": "المواصفات",
+  "availableColorsModels": "الألوان والموديلات المتوفرة",
+
+"youMayAlsoLike": "قد يعجبك أيضًا"
+
+
+},
+ 
+"categoriesPage": {
+  "title": "الأقسام",
+  "description": "استكشف مجموعات المجوهرات والإكسسوارات بالجملة لدينا.",
+  "products": "منتج"
+},
+ 
+
+"aboutPage": {
+  "title": "عن SALMARK",
+  "description": "SALMARK هي منصة B2B عالمية متخصصة في تجارة المجوهرات والإكسسوارات بالجملة. نربط المشترين من مختلف أنحاء العالم بالمصانع والموردين الموثوقين في الصين، ونوفر آلاف التصاميم بأسعار جملة تنافسية وحلول شحن إلى جميع أنحاء العالم.",
+  "designsTitle": "أكثر من 2000 تصميم",
+  "designsDescription": "موديلات مجوهرات جاهزة للبيع بالجملة.",
+  "factoryTitle": "مباشرة من المصنع",
+  "factoryDescription": "توريد مباشر من المصانع والموردين في الصين.",
+  "shippingTitle": "شحن عالمي",
+  "shippingDescription": "نخدم الشركات والعملاء في جميع أنحاء العالم."
+},
+
+
+
+
+"contactPage": {
+  "title": "تواصل مع SALMARK",
+  "description": "للاستفسارات المتعلقة بالجملة والتعاون التجاري، تواصل معنا:",
+  "email": "البريد الإلكتروني",
+  "whatsapp": "واتساب"
+},
+
+
+
+ "favorites": {
+  "loading": "جاري تحميل المفضلة...",
+  "emptyTitle": "لا توجد منتجات مفضلة",
+  "emptyDescription": "أضف المنتجات إلى المفضلة.",
+  "model": "الموديل:",
+  "view": "عرض",
+  "remove": "إزالة"
+}
+
+}

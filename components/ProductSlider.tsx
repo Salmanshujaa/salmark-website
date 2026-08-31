@@ -8,31 +8,30 @@ export default function ProductSlider({
 
   products,
 
-}:{
+}: {
 
-  products:any[];
+  products: any[];
 
-}){
-
-
-  const [start,setStart] = useState(0);
+}) {
 
 
-
-  useEffect(()=>{
-
-
-    if(products.length <= 4) return;
+  const [start, setStart] = useState(0);
 
 
 
-    const timer = setInterval(()=>{
+  useEffect(() => {
 
 
-      setStart((prev)=>{
+    if (products.length <= 4) return;
 
 
-        if(prev + 4 >= products.length){
+    const timer = setInterval(() => {
+
+
+      setStart((prev) => {
+
+
+        if (prev + 4 >= products.length) {
 
           return 0;
 
@@ -45,22 +44,17 @@ export default function ProductSlider({
       });
 
 
-    },4000);
+    }, 4000);
+
+
+    return () => clearInterval(timer);
+
+
+  }, [products]);
 
 
 
-    return ()=>clearInterval(timer);
-
-
-  },[products]);
-
-
-
-
-
-
-
-  if(!products || products.length === 0){
+  if (!products || products.length === 0) {
 
     return null;
 
@@ -68,48 +62,41 @@ export default function ProductSlider({
 
 
 
-
-
-
   const visibleProducts =
 
     products.length <= 4
 
-    ?
+      ?
 
-    products
+      products
 
-    :
+      :
 
-    [
+      [
 
-      ...products,
+        ...products,
 
-      ...products
+        ...products
 
-    ]
+      ]
 
-    .slice(
+        .slice(
 
-      start,
+          start,
 
-      start + 4
+          start + 4
 
-    );
-
-
+        );
 
 
 
+  function next() {
 
 
-  function next(){
+    setStart((prev) => {
 
 
-    setStart((prev)=>{
-
-
-      if(prev + 4 >= products.length){
+      if (prev + 4 >= products.length) {
 
         return 0;
 
@@ -126,18 +113,15 @@ export default function ProductSlider({
 
 
 
+  function previous() {
 
 
-
-  function previous(){
-
-
-    setStart((prev)=>{
+    setStart((prev) => {
 
 
-      if(prev === 0){
+      if (prev === 0) {
 
-        return products.length - 4;
+        return Math.max(0, products.length - 4);
 
       }
 
@@ -152,19 +136,13 @@ export default function ProductSlider({
 
 
 
-
-
-
-
   return (
 
     <div className="relative">
 
 
-
-
-
       {
+
         products.length > 4 && (
 
 
@@ -175,18 +153,26 @@ export default function ProductSlider({
 
               onClick={previous}
 
+              aria-label="Previous products"
+
               className="
-              absolute
-              left-0
-              top-1/2
-              -translate-y-1/2
-              z-10
-              bg-white
-              border
-              rounded-full
-              w-10
-              h-10
-              shadow
+                absolute
+                left-1
+                sm:left-2
+                top-1/2
+                -translate-y-1/2
+                z-10
+                bg-white
+                border
+                rounded-full
+                w-8
+                h-8
+                sm:w-10
+                sm:h-10
+                shadow
+                flex
+                items-center
+                justify-center
               "
 
             >
@@ -197,25 +183,30 @@ export default function ProductSlider({
 
 
 
-
-
-
             <button
 
               onClick={next}
 
+              aria-label="Next products"
+
               className="
-              absolute
-              right-0
-              top-1/2
-              -translate-y-1/2
-              z-10
-              bg-white
-              border
-              rounded-full
-              w-10
-              h-10
-              shadow
+                absolute
+                right-1
+                sm:right-2
+                top-1/2
+                -translate-y-1/2
+                z-10
+                bg-white
+                border
+                rounded-full
+                w-8
+                h-8
+                sm:w-10
+                sm:h-10
+                shadow
+                flex
+                items-center
+                justify-center
               "
 
             >
@@ -225,28 +216,26 @@ export default function ProductSlider({
             </button>
 
 
-
           </>
 
 
         )
+
       }
-
-
-
-
-
 
 
 
       <div
 
         className="
-        grid
-        grid-cols-1
-        sm:grid-cols-2
-        lg:grid-cols-4
-        gap-6
+          grid
+          grid-cols-2
+          sm:grid-cols-2
+          md:grid-cols-3
+          lg:grid-cols-4
+          gap-3
+          sm:gap-5
+          lg:gap-6
         "
 
       >
@@ -256,12 +245,12 @@ export default function ProductSlider({
 
           visibleProducts.map(
 
-            (product:any)=>(
+            (product: any) => (
 
 
               <ProductCard
 
-                key={product.id}
+                key={`${product.id}-${start}`}
 
                 product={product}
 
@@ -278,12 +267,10 @@ export default function ProductSlider({
       </div>
 
 
-
-
-
     </div>
 
 
   );
+
 
 }

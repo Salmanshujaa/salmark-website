@@ -15,45 +15,37 @@ export default function ImportProductsPage() {
     setMessage("");
 
     const form = e.currentTarget;
-
     const formData = new FormData(form);
 
     try {
-      const res = await fetch(
-        "/api/import-products",
-        {
-          method: "POST",
-          body: formData,
-        }
-      );
+      const res = await fetch("/api/import-products", {
+        method: "POST",
+        body: formData,
+      });
 
       const data = await res.json();
 
       if (!res.ok) {
         throw new Error(
-          data.error || "Import failed"
+          data?.error || "Import failed"
         );
       }
 
       setMessage(
-        `Import completed: ${data.products} products`
+        `Import completed: ${data?.imported ?? 0} new products, ${data?.updated ?? 0} updated`
       );
 
       form.reset();
-
-    } catch (error:any) {
+    } catch (error: any) {
+      console.error("IMPORT ERROR:", error);
 
       setMessage(
-        error.message
+        error?.message || "Import failed"
       );
-
     } finally {
-
       setLoading(false);
-
     }
   }
-
 
   return (
     <main className="max-w-4xl mx-auto p-10">
@@ -62,15 +54,13 @@ export default function ImportProductsPage() {
         Import Products
       </h1>
 
-
       <form
         onSubmit={handleImport}
         className="bg-white p-6 rounded-xl shadow space-y-6"
       >
 
-
+        {/* Excel File */}
         <div>
-
           <label className="block mb-2 font-medium">
             Excel File
           </label>
@@ -82,62 +72,49 @@ export default function ImportProductsPage() {
             required
             className="border p-2 rounded w-full"
           />
-
         </div>
 
-
-
+        {/* Images */}
         <div>
-
           <label className="block mb-2 font-medium">
-            Images Folder
+            Product Images
           </label>
-
 
           <input
             type="file"
             name="images"
+            accept="image/*"
             multiple
             required
             className="border p-2 rounded w-full"
-            {...({
-              webkitdirectory: "",
-              directory: "",
-            } as any)}
           />
 
-
           <p className="text-sm text-gray-500 mt-2">
-            Image name must match Model number.
+            Select product images manually for this test.
+            Image name must match the Model number.
             Example: A1001.jpg
           </p>
-
         </div>
 
-
-
+        {/* Submit */}
         <button
           type="submit"
           disabled={loading}
           className="bg-blue-600 text-white px-6 py-3 rounded-lg disabled:opacity-50"
         >
-          {
-            loading
-              ? "Importing..."
-              : "Import Products"
-          }
+          {loading
+            ? "Importing..."
+            : "Import Products"}
         </button>
 
-
+        {/* Message */}
         {message && (
           <p className="mt-4">
             {message}
           </p>
         )}
 
-
       </form>
-
     </main>
   );
 }

@@ -1,39 +1,63 @@
+ 
 "use client";
 
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+
+
+interface Props {
+  products: any[];
+  locale: string;
+}
 
 
 export default function SimilarProducts({
   products,
-}:{
-  products:any[];
-}){
+  locale,
+}: Props) {
+
+  const t =
+    useTranslations("productDetails");
 
 
-  if(!products || products.length === 0){
-
+  if (
+    !products ||
+    products.length === 0
+  ) {
     return null;
-
   }
 
 
-
+  const isArabic =
+    locale === "ar";
 
 
   return (
 
-    <section className="mt-16">
+    <section
+      className="
+      mt-16
+      "
+    >
 
+      {/* Title */}
 
-      <h2 className="text-2xl font-bold mb-6">
+      <h2
+        className="
+        text-2xl
+        font-bold
+        mb-6
+        "
+      >
 
-        You May Also Like
+        {t(
+          "youMayAlsoLike"
+        )}
 
       </h2>
 
 
-
-
+      {/* Products */}
 
       <div
         className="
@@ -44,117 +68,175 @@ export default function SimilarProducts({
         "
       >
 
-
         {
-          products.map((product)=>(
+          products.map(
+            (product) => {
+
+              // ==============================
+              // Product Name
+              // ==============================
+
+              const productName =
+                isArabic &&
+                product.name_ar
+                  ? product.name_ar
+                  : product.name;
 
 
-            <Link
+              // ==============================
+              // Category
+              // ==============================
 
-              key={product.id}
-
-              href={`/products/${product.id}`}
-
-              className="
-              border
-              rounded-2xl
-              overflow-hidden
-              hover:shadow-lg
-              transition
-              "
-
-            >
+              const productCategory =
+                isArabic &&
+                product.categories?.name_ar
+                  ? product.categories.name_ar
+                  : product.categories?.name ||
+                    product.category;
 
 
+              return (
 
-              <img
+                <Link
+                  key={
+                    product.id
+                  }
 
-                src={
-                  product.image_url ||
-                  "/placeholder.png"
-                }
+                  href={
+                    `/${locale}/products/${product.id}`
+                  }
 
-                alt={
-                  product.name
-                }
+                  className="
+                  border
+                  rounded-2xl
+                  overflow-hidden
+                  hover:shadow-lg
+                  transition
+                  "
+                >
 
-                className="
-                w-full
-                h-48
-                object-cover
-                "
-              />
+                  {/* Image */}
 
+                  <img
+                    src={
+                      product.image_url ||
+                      "/placeholder.png"
+                    }
 
+                    alt={
+                      productName
+                    }
 
-
-
-              <div className="p-4">
-
-
-                <p className="text-sm text-gray-500">
-
-                  {product.category}
-
-                </p>
-
-
-
-
-                <h3 className="font-semibold mt-1 line-clamp-2">
-
-                  {product.name}
-
-                </h3>
+                    className="
+                    w-full
+                    h-48
+                    object-cover
+                    "
+                  />
 
 
+                  {/* Information */}
+
+                  <div
+                    className="
+                    p-4
+                    "
+                  >
+
+                    {/* Category */}
+
+                    <p
+                      className="
+                      text-sm
+                      text-gray-500
+                      "
+                    >
+
+                      {
+                        productCategory
+                      }
+
+                    </p>
 
 
+                    {/* Name */}
 
-                <p className="text-sm mt-2">
+                    <h3
+                      className="
+                      font-semibold
+                      mt-1
+                      line-clamp-2
+                      "
+                    >
 
-                  Model:
+                      {
+                        productName
+                      }
 
-                  {" "}
-
-                  <span className="font-semibold">
-
-                    {product.model_number}
-
-                  </span>
-
-                </p>
-
-
-
+                    </h3>
 
 
-                <p className="font-bold mt-3">
+                    {/* Model */}
 
-                  ${product.price}
+                    <p
+                      className="
+                      text-sm
+                      mt-2
+                      "
+                    >
 
-                </p>
+                      {
+                        t("model")
+                      }
+
+                      {" "}
+
+                      <span
+                        className="
+                        font-semibold
+                        "
+                      >
+
+                        {
+                          product.model_number
+                        }
+
+                      </span>
+
+                    </p>
 
 
+                    {/* Price */}
 
-              </div>
+                    <p
+                      className="
+                      font-bold
+                      mt-3
+                      "
+                    >
+
+                      $
+                      {
+                        product.price
+                      }
+
+                    </p>
 
 
+                  </div>
 
+                </Link>
 
-            </Link>
+              );
 
-
-          ))
+            }
+          )
         }
 
-
       </div>
-
 
     </section>
 
   );
-
 
 }

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 import {
   QuoteItem,
@@ -13,6 +14,8 @@ import {
 import QuoteForm from "./QuoteForm";
 
 export default function QuotePage() {
+  const t = useTranslations("quotePage");
+
   const [items, setItems] = useState<QuoteItem[]>([]);
 
   function loadQuote() {
@@ -43,21 +46,21 @@ export default function QuotePage() {
     <main className="max-w-7xl mx-auto p-10">
 
       <h1 className="text-4xl font-bold mb-8">
-        Quote Invoice
+        {t("title")}
       </h1>
 
       {items.length === 0 ? (
         <div className="text-center py-20">
 
           <h2 className="text-2xl font-bold">
-            Your Quote is Empty
+            {t("empty")}
           </h2>
 
           <Link
             href="/products"
             className="inline-block mt-6 bg-black text-white px-6 py-3 rounded-lg"
           >
-            Browse Products
+            {t("browseProducts")}
           </Link>
 
         </div>
@@ -71,13 +74,13 @@ export default function QuotePage() {
               <thead className="bg-gray-100">
 
                 <tr>
-                  <th className="border p-3">Image</th>
-                  <th className="border p-3">Model</th>
-                  <th className="border p-3">Product</th>
-                  <th className="border p-3">Unit Price</th>
-                  <th className="border p-3">Quantity</th>
-                  <th className="border p-3">Line Total</th>
-                  <th className="border p-3">Action</th>
+                  <th className="border p-3">{t("image")}</th>
+                  <th className="border p-3">{t("model")}</th>
+                  <th className="border p-3">{t("product")}</th>
+                  <th className="border p-3">{t("unitPrice")}</th>
+                  <th className="border p-3">{t("quantity")}</th>
+                  <th className="border p-3">{t("lineTotal")}</th>
+                  <th className="border p-3">{t("action")}</th>
                 </tr>
 
               </thead>
@@ -97,7 +100,7 @@ export default function QuotePage() {
                           className="w-20 h-20 object-cover rounded mx-auto"
                         />
                       ) : (
-                        "No Image"
+                        t("noImage")
                       )}
 
                     </td>
@@ -118,7 +121,7 @@ export default function QuotePage() {
                           href={`/products/${item.id}`}
                           className="text-blue-600 text-sm"
                         >
-                          View Product
+                          {t("viewProduct")}
                         </Link>
 
                       </div>
@@ -137,7 +140,10 @@ export default function QuotePage() {
                           className="border px-3 rounded"
                           onClick={() => {
                             if (item.quantity > 1) {
-                              updateQuantity(item.id, item.quantity - 1);
+                              updateQuantity(
+                                item.id,
+                                item.quantity - 1
+                              );
                             }
                           }}
                         >
@@ -183,7 +189,7 @@ export default function QuotePage() {
                         onClick={() => removeFromQuote(item.id)}
                         className="text-red-600 hover:underline"
                       >
-                        Remove
+                        {t("remove")}
                       </button>
 
                     </td>
@@ -201,17 +207,17 @@ export default function QuotePage() {
           <div className="mt-8 border rounded-xl p-6 bg-gray-50">
 
             <div className="flex justify-between py-2">
-              <span>Total Products</span>
+              <span>{t("totalProducts")}</span>
               <strong>{items.length}</strong>
             </div>
 
             <div className="flex justify-between py-2">
-              <span>Total Quantity</span>
+              <span>{t("totalQuantity")}</span>
               <strong>{totalQty}</strong>
             </div>
 
             <div className="flex justify-between py-2 text-2xl font-bold border-t mt-3 pt-3">
-              <span>Grand Total</span>
+              <span>{t("grandTotal")}</span>
               <span>${grandTotal.toFixed(2)}</span>
             </div>
 
@@ -221,7 +227,7 @@ export default function QuotePage() {
                 href="/products"
                 className="border px-6 py-3 rounded-lg"
               >
-                Continue Shopping
+                {t("continueShopping")}
               </Link>
 
             </div>

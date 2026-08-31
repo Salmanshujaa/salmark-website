@@ -1,44 +1,50 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link, useRouter } from "@/i18n/navigation";
 
 import QuoteButton from "./QuoteButton";
 import FavoriteHeaderButton from "./FavoriteHeaderButton";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 export default function Navbar() {
   const [search, setSearch] = useState("");
+  const [mobileMenuOpen, setMobileMenuOpen] =
+    useState(false);
 
   const router = useRouter();
 
-  // ============================================
-  // Normal text search
-  // ============================================
+  const t = useTranslations("navbar");
 
-  function handleSubmit(
-    e: React.FormEvent
-  ) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     const value = search.trim();
 
     if (!value) {
       router.push("/products");
+
+      setMobileMenuOpen(false);
+
       return;
     }
 
     router.push(
       `/products?search=${encodeURIComponent(value)}`
     );
-  }
 
-  // ============================================
-  // Image search
-  // ============================================
+    setMobileMenuOpen(false);
+  }
 
   function handleImageSearch() {
     router.push("/visual-search");
+
+    setMobileMenuOpen(false);
+  }
+
+  function closeMobileMenu() {
+    setMobileMenuOpen(false);
   }
 
   return (
@@ -47,140 +53,130 @@ export default function Navbar() {
         sticky
         top-0
         z-50
-        bg-white
+        bg-white/95
+        backdrop-blur
         border-b
         shadow-sm
       "
     >
       <div
         className="
-          max-w-7xl
-          mx-auto
-          px-6
-          py-4
+          w-full
+          px-4
+          md:px-6
+          lg:px-8
+          h-[76px]
           flex
           items-center
-          justify-between
-          gap-6
+          gap-5
         "
       >
-        {/* ====================================== */}
         {/* Logo */}
-        {/* ====================================== */}
 
         <Link
           href="/"
+          onClick={closeMobileMenu}
           className="
-            text-3xl
+            shrink-0
+            text-xl
+            sm:text-2xl
+            xl:text-3xl
             font-bold
             tracking-wide
+            text-[#B88A44]
+            whitespace-nowrap
           "
         >
           SALMARK
         </Link>
 
-        {/* ====================================== */}
-        {/* Navigation */}
-        {/* ====================================== */}
+        {/* Desktop Menu */}
 
         <nav
           className="
             hidden
-            lg:flex
+            xl:flex
             items-center
-            gap-7
+            gap-5
+            xl:gap-7
             text-gray-700
             font-medium
+            whitespace-nowrap
           "
         >
           <Link
             href="/"
-            className="
-              hover:text-black
-              transition
-            "
+            className="hover:text-[#B88A44] transition"
           >
-            Home
+            {t("home")}
           </Link>
 
           <Link
             href="/products"
-            className="
-              hover:text-black
-              transition
-            "
+            className="hover:text-[#B88A44] transition"
           >
-            Products
+            {t("products")}
           </Link>
 
           <Link
             href="/categories"
-            className="
-              hover:text-black
-              transition
-            "
+            className="hover:text-[#B88A44] transition"
           >
-            Categories
+            {t("categories")}
           </Link>
-
-          <FavoriteHeaderButton />
 
           <Link
             href="/about"
-            className="
-              hover:text-black
-              transition
-            "
+            className="hover:text-[#B88A44] transition"
           >
-            About
+            {t("about")}
           </Link>
 
           <Link
             href="/contact"
-            className="
-              hover:text-black
-              transition
-            "
+            className="hover:text-[#B88A44] transition"
           >
-            Contact
+            {t("contact")}
           </Link>
         </nav>
 
-        {/* ====================================== */}
-        {/* Search + Image Search + Quote */}
-        {/* ====================================== */}
+        {/* Desktop / Tablet Right Side */}
 
         <div
           className="
-            flex
+            ms-auto
+            hidden
+            md:flex
             items-center
-            gap-3
+            gap-2
+            xl:gap-3
+            min-w-0
+            whitespace-nowrap
           "
         >
-          {/* Text Search */}
+          {/* Search */}
 
           <form
             onSubmit={handleSubmit}
-            className="
-              flex
-              items-center
-            "
+            className="hidden lg:block"
           >
             <input
               value={search}
               onChange={(e) =>
                 setSearch(e.target.value)
               }
-              placeholder="Search Model..."
+              placeholder={t("search")}
               className="
                 border
                 rounded-full
-                px-5
+                px-4
                 py-2
-                w-52
+                w-40
+                xl:w-52
                 outline-none
+                transition
                 focus:ring-2
-                focus:ring-black
+                focus:ring-[#B88A44]
               "
             />
           </form>
@@ -188,11 +184,10 @@ export default function Navbar() {
           {/* Image Search */}
 
           <button
-            type="button"
             onClick={handleImageSearch}
-            title="Search by image"
-            aria-label="Search by image"
+            aria-label={t("searchImage")}
             className="
+              shrink-0
               w-10
               h-10
               rounded-full
@@ -200,7 +195,6 @@ export default function Navbar() {
               flex
               items-center
               justify-center
-              text-lg
               hover:bg-gray-100
               transition
             "
@@ -208,11 +202,288 @@ export default function Navbar() {
             📷
           </button>
 
+          {/* Favorites */}
+
+          <div className="shrink-0">
+            <FavoriteHeaderButton />
+          </div>
+
           {/* Quote */}
 
-          <QuoteButton />
+          <div className="shrink-0">
+            <QuoteButton />
+          </div>
+
+          {/* Language */}
+
+          <div className="shrink-0">
+            <LanguageSwitcher />
+          </div>
+        </div>
+
+        {/* Mobile Actions */}
+
+        <div
+          className="
+            ms-auto
+            flex
+            md:hidden
+            items-center
+            gap-2
+          "
+        >
+          <Link
+            href="/favorites"
+            aria-label={t("favorites")}
+            className="
+              w-9
+              h-9
+              rounded-full
+              border
+              flex
+              items-center
+              justify-center
+              text-base
+              hover:bg-gray-100
+              transition
+            "
+          >
+            ❤️
+          </Link>
+
+          <Link
+            href="/quote"
+            aria-label={t("quoteButton")}
+            className="
+              w-9
+              h-9
+              rounded-full
+              border
+              flex
+              items-center
+              justify-center
+              text-base
+              hover:bg-gray-100
+              transition
+            "
+          >
+            🧾
+          </Link>
+
+          <div className="shrink-0">
+            <LanguageSwitcher />
+          </div>
+
+          <button
+            onClick={() =>
+              setMobileMenuOpen(!mobileMenuOpen)
+            }
+            aria-label="Menu"
+            className="
+              w-10
+              h-10
+              rounded-lg
+              border
+              flex
+              items-center
+              justify-center
+              text-xl
+              hover:bg-gray-100
+              transition
+            "
+          >
+            {mobileMenuOpen ? "✕" : "☰"}
+          </button>
         </div>
       </div>
+
+      {/* Mobile Menu */}
+
+      {mobileMenuOpen && (
+        <div
+          className="
+            md:hidden
+            absolute
+            top-full
+            inset-x-0
+            bg-white
+            border-b
+            shadow-xl
+          "
+        >
+          <div className="p-5">
+
+            {/* Search */}
+
+            <form
+              onSubmit={handleSubmit}
+              className="flex gap-2 mb-5"
+            >
+              <input
+                value={search}
+                onChange={(e) =>
+                  setSearch(e.target.value)
+                }
+                placeholder={t("search")}
+                className="
+                  flex-1
+                  min-w-0
+                  border
+                  rounded-xl
+                  px-4
+                  py-3
+                  outline-none
+                  focus:ring-2
+                  focus:ring-[#B88A44]
+                "
+              />
+
+              <button
+                type="submit"
+                className="
+                  px-4
+                  rounded-xl
+                  bg-black
+                  text-white
+                  font-medium
+                "
+              >
+                🔍
+              </button>
+            </form>
+
+            {/* Image Search */}
+
+            <button
+              onClick={handleImageSearch}
+              className="
+                w-full
+                flex
+                items-center
+                justify-center
+                gap-2
+                border
+                rounded-xl
+                py-3
+                mb-5
+                font-medium
+                hover:bg-gray-50
+                transition
+              "
+            >
+              📷
+              {t("searchImage")}
+            </button>
+
+            {/* Mobile Navigation */}
+
+            <nav
+              className="
+                flex
+                flex-col
+                border-t
+              "
+            >
+              <Link
+                href="/"
+                onClick={closeMobileMenu}
+                className="
+                  py-4
+                  border-b
+                  font-medium
+                  hover:text-[#B88A44]
+                  transition
+                "
+              >
+                {t("home")}
+              </Link>
+
+              <Link
+                href="/products"
+                onClick={closeMobileMenu}
+                className="
+                  py-4
+                  border-b
+                  font-medium
+                  hover:text-[#B88A44]
+                  transition
+                "
+              >
+                {t("products")}
+              </Link>
+
+              <Link
+                href="/categories"
+                onClick={closeMobileMenu}
+                className="
+                  py-4
+                  border-b
+                  font-medium
+                  hover:text-[#B88A44]
+                  transition
+                "
+              >
+                {t("categories")}
+              </Link>
+
+              <Link
+                href="/about"
+                onClick={closeMobileMenu}
+                className="
+                  py-4
+                  border-b
+                  font-medium
+                  hover:text-[#B88A44]
+                  transition
+                "
+              >
+                {t("about")}
+              </Link>
+
+              <Link
+                href="/contact"
+                onClick={closeMobileMenu}
+                className="
+                  py-4
+                  border-b
+                  font-medium
+                  hover:text-[#B88A44]
+                  transition
+                "
+              >
+                {t("contact")}
+              </Link>
+
+              <Link
+                href="/favorites"
+                onClick={closeMobileMenu}
+                className="
+                  py-4
+                  border-b
+                  font-medium
+                  hover:text-[#B88A44]
+                  transition
+                "
+              >
+                ❤️ {t("favorites")}
+              </Link>
+
+              <Link
+                href="/quote"
+                onClick={closeMobileMenu}
+                className="
+                  py-4
+                  font-medium
+                  hover:text-[#B88A44]
+                  transition
+                "
+              >
+                🧾 {t("quoteButton")}
+              </Link>
+            </nav>
+          </div>
+        </div>
+      )}
     </header>
   );
 }

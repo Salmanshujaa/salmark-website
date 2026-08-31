@@ -1,237 +1,337 @@
 import Link from "next/link";
-import { getProducts } from "../../../services/product.service";
-import DeleteButton from "../../../components/DeleteButton";
+import {
+  getProducts,
+  getCategories
+} from "../../../services/product.service";
+import AdminProductsTable from "../../../components/AdminProductsTable";
 
 
 interface PageProps {
+
   searchParams: Promise<{
+
     search?: string;
     page?: string;
+    category_id?: string;
+    min_price?: string;
+    max_price?: string;
+
   }>;
+
 }
+
 
 
 
 function Pagination({
+
   currentPage,
   totalPages,
   search,
-}: {
+  category_id,
+  min_price,
+  max_price
+
+}:{
+
   currentPage:number;
   totalPages:number;
   search?:string;
+  category_id?:string;
+  min_price?:string;
+  max_price?:string;
+
 }) {
 
 
-  const createUrl = (page:number) =>
-    `/admin/products?page=${page}${search ? `&search=${search}` : ""}`;
 
+const createUrl = (page:number)=>{
 
+const params = new URLSearchParams();
 
-  return (
 
-    <div className="flex flex-col gap-4 my-8">
+params.set(
+  "page",
+  String(page)
+);
 
 
-      <div className="flex justify-center items-center gap-2 flex-wrap">
+if(search)
+params.set(
+  "search",
+  search
+);
 
 
-        {
-          currentPage > 1 && (
+if(category_id)
+params.set(
+  "category_id",
+  category_id
+);
 
-            <Link
-              href={createUrl(currentPage - 1)}
-              className="px-4 py-2 border rounded"
-            >
-              Previous
-            </Link>
 
-          )
-        }
+if(min_price)
+params.set(
+  "min_price",
+  min_price
+);
 
 
+if(max_price)
+params.set(
+  "max_price",
+  max_price
+);
 
 
 
-        {
-          Array.from(
-            {length: totalPages},
-            (_,i)=>i+1
-          )
-          .filter(page=>{
+return `/admin/products?${params.toString()}`;
 
+};
 
-            return (
-              page <= 5 ||
-              page === totalPages ||
-              Math.abs(page-currentPage)<=1
-            );
 
 
-          })
-          .map((page,index,arr)=>(
 
+return (
 
-            <span key={page}>
+<div className="flex flex-col gap-4 my-8">
 
 
-              {
-                index > 0 &&
-                page - arr[index-1] > 1 &&
-                (
-                  <span className="px-2">
-                    ...
-                  </span>
-                )
-              }
+<div className="flex justify-center items-center gap-2 flex-wrap">
 
 
+{
+currentPage > 1 &&
 
-              <Link
+<Link
 
-                href={createUrl(page)}
+href={createUrl(currentPage-1)}
 
-                className={`
-                  px-4
-                  py-2
-                  border
-                  rounded
-                  ${
-                    page === currentPage
-                    ?
-                    "bg-black text-white"
-                    :
-                    ""
-                  }
-                `}
+className="px-4 py-2 border rounded"
 
-              >
+>
 
-                {page}
+Previous
 
-              </Link>
-
-
-            </span>
-
-
-          ))
-
-        }
-
-
-
-
-
-
-
-        {
-          currentPage < totalPages && (
-
-
-            <Link
-
-              href={createUrl(currentPage + 1)}
-
-              className="px-4 py-2 border rounded"
-
-            >
-
-              Next
-
-            </Link>
-
-
-          )
-        }
-
-
-
-      </div>
-
-
-
-
-
-
-
-
-      <form
-        action="/admin/products"
-        method="GET"
-        className="flex justify-center gap-2"
-      >
-
-
-        {
-          search && (
-
-            <input
-              type="hidden"
-              name="search"
-              value={search}
-            />
-
-          )
-        }
-
-
-
-        <input
-
-          type="number"
-
-          name="page"
-
-          min="1"
-
-          max={totalPages}
-
-          placeholder={`Go to page (1-${totalPages})`}
-
-          className="
-            border
-            rounded
-            px-4
-            py-2
-            w-60
-          "
-
-        />
-
-
-
-        <button
-
-          type="submit"
-
-          className="
-            bg-black
-            text-white
-            px-5
-            py-2
-            rounded
-          "
-
-        >
-
-          Go
-
-        </button>
-
-
-
-      </form>
-
-
-
-    </div>
-
-  );
+</Link>
 
 }
 
 
+
+
+{
+Array.from(
+{length:totalPages},
+(_,i)=>i+1
+)
+
+.filter(page=>
+
+page<=5 ||
+page===totalPages ||
+Math.abs(page-currentPage)<=1
+
+)
+
+.map((page,index,arr)=>(
+
+
+<span key={page}>
+
+
+{
+index>0 &&
+page-arr[index-1]>1 &&
+
+<span className="px-2">
+...
+</span>
+
+}
+
+
+
+<Link
+
+href={createUrl(page)}
+
+className={`
+
+px-4
+py-2
+border
+rounded
+
+${
+
+page===currentPage
+?
+"bg-black text-white"
+:
+""
+
+}
+
+`}
+
+>
+
+{page}
+
+</Link>
+
+
+
+</span>
+
+
+))
+
+}
+
+
+
+{
+currentPage < totalPages &&
+
+
+<Link
+
+href={createUrl(currentPage+1)}
+
+className="px-4 py-2 border rounded"
+
+>
+
+Next
+
+</Link>
+
+
+}
+
+
+
+</div>
+
+
+
+
+
+<form
+
+action="/admin/products"
+
+method="GET"
+
+className="flex justify-center gap-2"
+
+>
+
+
+{
+search &&
+<input
+
+type="hidden"
+
+name="search"
+
+value={search}
+
+/>
+}
+
+
+{
+category_id &&
+<input
+
+type="hidden"
+
+name="category_id"
+
+value={category_id}
+
+/>
+}
+
+
+
+{
+min_price &&
+<input
+
+type="hidden"
+
+name="min_price"
+
+value={min_price}
+
+/>
+}
+
+
+
+{
+max_price &&
+<input
+
+type="hidden"
+
+name="max_price"
+
+value={max_price}
+
+/>
+}
+
+
+
+
+<input
+
+type="number"
+
+name="page"
+
+min="1"
+
+max={totalPages}
+
+placeholder={`Go to page (1-${totalPages})`}
+
+className="border rounded px-4 py-2 w-60"
+
+/>
+
+
+
+<button
+
+type="submit"
+
+className="bg-black text-white px-5 py-2 rounded"
+
+>
+
+Go
+
+</button>
+
+
+
+</form>
+
+
+</div>
+
+
+);
+
+
+}
 
 
 
@@ -240,306 +340,383 @@ function Pagination({
 
 
 export default async function AdminProductsPage({
-  searchParams,
+
+searchParams
+
 }:PageProps){
 
 
-  const {
-    search,
-    page
-  } = await searchParams;
 
+const {
 
+search,
 
-  const currentPage =
-    Number(page) || 1;
+page,
 
+category_id,
 
+min_price,
 
-  const result =
-    await getProducts(
-      search,
-      currentPage,
-      50
-    );
+max_price
 
+}=await searchParams;
 
 
-  const products =
-    result.products;
 
+const categories =
+await getCategories();
 
 
-  const total =
-    result.total;
 
 
+const currentPage =
+Number(page)||1;
 
-  const totalPages =
-    Math.ceil(total / 50);
 
 
 
 
+const result =
 
-  return (
+await getProducts(
 
-    <main className="max-w-7xl mx-auto p-10">
+search,
 
+currentPage,
 
-      <div className="flex justify-between items-center mb-8">
+50,
 
+{
 
-        <div>
+category_id:
+category_id
+?
+Number(category_id)
+:
+undefined,
 
-          <h1 className="text-4xl font-bold">
-            Products
-          </h1>
 
+min_price:
+min_price
+?
+Number(min_price)
+:
+undefined,
 
-          <p className="text-gray-500 mt-1">
-            Total Products: {total}
-          </p>
 
-        </div>
+max_price:
+max_price
+?
+Number(max_price)
+:
+undefined,
+ 
 
 
+status: undefined
 
-        <div className="flex gap-3">
 
+}
 
-          <Link
-            href="/admin/products/import"
-            className="bg-green-600 text-white px-5 py-3 rounded"
-          >
-            Import Excel
-          </Link>
+);
 
 
 
-          <Link
-            href="/admin/new"
-            className="bg-black text-white px-5 py-3 rounded"
-          >
-            + Add Product
-          </Link>
 
 
-        </div>
+const products =
+result.products;
 
 
-      </div>
+const total =
+result.total;
 
 
+const totalPages =
+Math.ceil(total/50);
 
 
 
-      <form
-        action="/admin/products"
-        method="GET"
-        className="mb-6"
-      >
 
-        <input
 
-          name="search"
+return (
 
-          defaultValue={search}
+<main className="max-w-7xl mx-auto p-10">
 
-          placeholder="Search by model, name or category..."
 
-          className="w-full border rounded-lg p-3"
 
-        />
 
-      </form>
 
+<div className="flex justify-between items-center mb-8">
 
 
+<div>
 
+<h1 className="text-4xl font-bold">
 
-      {/* TOP PAGINATION */}
+Products
 
-      {
-        totalPages > 1 &&
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          search={search}
-        />
-      }
+</h1>
 
 
+<p className="text-gray-500 mt-1">
 
+Total Products: {total}
 
+</p>
 
 
-      <div className="overflow-x-auto border rounded-lg">
+</div>
 
 
-        <table className="w-full">
 
 
-          <thead className="bg-gray-100">
 
-            <tr>
+<div className="flex gap-3">
 
-              <th className="p-3 border">
-                Image
-              </th>
 
+<Link
 
-              <th className="p-3 border">
-                Model
-              </th>
+href="/admin/products/import"
 
+className="bg-green-600 text-white px-5 py-3 rounded"
 
-              <th className="p-3 border">
-                Name
-              </th>
+>
 
+Import Excel
 
-              <th className="p-3 border">
-                Category
-              </th>
+</Link>
 
 
-              <th className="p-3 border">
-                Price
-              </th>
 
 
-              <th className="p-3 border">
-                Actions
-              </th>
+<Link
 
+href="/admin/new"
 
-            </tr>
+className="bg-black text-white px-5 py-3 rounded"
 
+>
 
-          </thead>
++ Add Product
 
+</Link>
 
 
-          <tbody>
 
+</div>
 
-          {
-            products.map((product:any)=>(
 
+</div>
 
-              <tr
-                key={product.id}
-                className="hover:bg-gray-50"
-              >
 
 
-                <td className="border p-3">
 
 
-                  {
-                    product.image_url ?
 
-                    <img
-                      src={product.image_url}
-                      className="w-16 h-16 object-cover rounded"
-                      alt={product.name}
-                    />
 
-                    :
 
-                    "No Image"
+<form
 
-                  }
+action="/admin/products"
 
+method="GET"
 
-                </td>
+className="mb-6 grid grid-cols-1 md:grid-cols-5 gap-3"
 
+>
 
 
-                <td className="border p-3">
-                  {product.model_number}
-                </td>
 
+<input
 
+name="search"
 
-                <td className="border p-3">
-                  {product.name}
-                </td>
+defaultValue={search || ""}
 
+placeholder="Search..."
 
+className="border rounded-lg p-3"
 
-                <td className="border p-3">
-                  {product.category}
-                </td>
+/>
 
 
 
-                <td className="border p-3">
-                  ${product.price}
-                </td>
 
+<select
 
+name="category_id"
 
-                <td className="border p-3">
+defaultValue={category_id || ""}
 
+className="border rounded-lg p-3"
 
-                  <div className="flex gap-2">
+>
 
 
-                    <Link
-                      href={`/admin/edit/${product.id}`}
-                      className="bg-blue-500 text-white px-3 py-1 rounded"
-                    >
-                      Edit
-                    </Link>
+<option value="">
 
+All Categories
 
+</option>
 
-                    <DeleteButton id={product.id}/>
 
 
-                  </div>
+{
 
+categories.map((cat:any)=>(
 
-                </td>
+<option
 
+key={cat.id}
 
-              </tr>
+value={cat.id}
 
+>
 
-            ))
+{cat.name}
 
-          }
+</option>
 
 
-          </tbody>
+))
 
+}
 
-        </table>
 
 
-      </div>
+</select>
 
 
 
 
+<input
 
-      {/* BOTTOM PAGINATION */}
+type="number"
 
-      {
-        totalPages > 1 &&
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          search={search}
-        />
-      }
+name="min_price"
 
+defaultValue={min_price || ""}
 
+placeholder="Min Price"
 
-    </main>
+className="border rounded-lg p-3"
 
-  );
+/>
+
+
+
+
+<input
+
+type="number"
+
+name="max_price"
+
+defaultValue={max_price || ""}
+
+placeholder="Max Price"
+
+className="border rounded-lg p-3"
+
+/>
+
+
+<div className="bg-red-500 text-white p-3">
+TEST FILTER AREA
+</div>
+
+
+<button
+
+type="submit"
+
+className="bg-black text-white rounded-lg px-5 py-3"
+
+>
+
+Filter
+
+</button>
+
+
+
+</form>
+
+
+
+
+
+
+{
+totalPages > 1 &&
+
+<Pagination
+
+currentPage={currentPage}
+
+totalPages={totalPages}
+
+search={search}
+
+category_id={category_id}
+
+min_price={min_price}
+
+max_price={max_price}
+
+/>
+
+}
+
+
+
+
+
+
+<div className="overflow-x-auto border rounded-lg">
+
+
+<AdminProductsTable
+
+products={products}
+
+/>
+
+
+</div>
+
+
+
+
+
+
+{
+totalPages > 1 &&
+
+<Pagination
+
+currentPage={currentPage}
+
+totalPages={totalPages}
+
+search={search}
+
+category_id={category_id}
+
+min_price={min_price}
+
+max_price={max_price}
+
+/>
+
+}
+
+
+
+</main>
+
+);
+
 
 }

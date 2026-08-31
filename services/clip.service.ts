@@ -41,8 +41,13 @@ async function loadCLIP() {
     };
   }
 
-  console.log("========================================");
-  console.log("Loading LOCAL CLIP processor...");
+  console.log(
+    "========================================"
+  );
+
+  console.log(
+    "Loading LOCAL CLIP processor..."
+  );
 
   processor =
     await AutoProcessor.from_pretrained(
@@ -66,7 +71,9 @@ async function loadCLIP() {
     "LOCAL CLIP vision model loaded."
   );
 
-  console.log("========================================");
+  console.log(
+    "========================================"
+  );
 
   return {
     processor,
@@ -83,8 +90,6 @@ async function loadCLIP() {
 // 3. data:image/...;base64,...
 //
 // Sharp normalizes the image before RawImage reads it.
-// This prevents corrupt/unsupported PNG headers from
-// breaking the Local CLIP pipeline.
 // ======================================================
 
 async function loadImage(
@@ -98,11 +103,10 @@ async function loadImage(
   }
 
   let inputBuffer: Buffer;
-  let mimeType = "image/jpeg";
 
-  // ==========================================
+  // ====================================================
   // DATA URL
-  // ==========================================
+  // ====================================================
 
   if (
     imageSource.startsWith(
@@ -139,9 +143,14 @@ async function loadImage(
         /^data:([^;]+);base64$/
       );
 
-    mimeType =
+    const mimeType =
       mimeMatch?.[1] ||
       "image/jpeg";
+
+    console.log(
+      "DATA IMAGE MIME:",
+      mimeType
+    );
 
     inputBuffer =
       Buffer.from(
@@ -150,7 +159,6 @@ async function loadImage(
       );
 
     if (
-      !inputBuffer ||
       inputBuffer.length === 0
     ) {
       throw new Error(
@@ -165,9 +173,9 @@ async function loadImage(
 
   }
 
-  // ==========================================
+  // ====================================================
   // REMOTE URL
-  // ==========================================
+  // ====================================================
 
   else {
 
@@ -194,7 +202,6 @@ async function loadImage(
       await response.arrayBuffer();
 
     if (
-      !buffer ||
       buffer.byteLength === 0
     ) {
       throw new Error(
@@ -211,25 +218,23 @@ async function loadImage(
     inputBuffer =
       Buffer.from(buffer);
 
-    mimeType =
-      response.headers.get(
-        "content-type"
-      ) ||
-      "image/jpeg";
   }
 
-  // ==========================================
+  // ====================================================
   // Normalize image with Sharp
-  // ==========================================
+  // ====================================================
 
   console.log(
     "Normalizing image with Sharp..."
   );
 
   const normalizedBuffer =
-    await sharp(inputBuffer, {
-      failOn: "none",
-    })
+    await sharp(
+      inputBuffer,
+      {
+        failOn: "none",
+      }
+    )
       .rotate()
       .jpeg({
         quality: 95,
@@ -241,21 +246,49 @@ async function loadImage(
     normalizedBuffer.length
   );
 
-  // ==========================================
+  if (
+    normalizedBuffer.length === 0
+  ) {
+    throw new Error(
+      "Normalized image is empty"
+    );
+  }
+
+  // ====================================================
+  // Convert Buffer -> ArrayBuffer
+  //
+  // IMPORTANT:
+  // Node 24 + TypeScript can treat Buffer.buffer
+  // as ArrayBufferLike / SharedArrayBuffer.
+  //
+  // We explicitly create a new Uint8Array so Blob
+  // receives a compatible ArrayBuffer.
+  // ====================================================
+
+  const imageBytes =
+    new Uint8Array(
+      normalizedBuffer.length
+    );
+
+  imageBytes.set(
+    normalizedBuffer
+  );
+
+  // ====================================================
   // Convert normalized JPEG to Blob
-  // ==========================================
+  // ====================================================
 
   const blob =
     new Blob(
-      [normalizedBuffer],
+      [imageBytes],
       {
         type: "image/jpeg",
       }
     );
 
-  // ==========================================
+  // ====================================================
   // Load with RawImage
-  // ==========================================
+  // ====================================================
 
   const image =
     await RawImage.fromBlob(
@@ -285,8 +318,10 @@ function normalizeEmbedding(
   for (
     const value of values
   ) {
+
     sum +=
       value * value;
+
   }
 
   const magnitude =
@@ -295,9 +330,11 @@ function normalizeEmbedding(
   if (
     magnitude === 0
   ) {
+
     throw new Error(
       "Embedding magnitude is zero"
     );
+
   }
 
   return values.map(
@@ -315,14 +352,16 @@ export async function generateImageEmbedding(
 ): Promise<number[]> {
 
   if (!imageSource) {
+
     throw new Error(
       "Image source is required"
     );
+
   }
 
-  // --------------------------------------------
+  // ====================================================
   // Load CLIP
-  // --------------------------------------------
+  // ====================================================
 
   const {
     processor,
@@ -330,18 +369,18 @@ export async function generateImageEmbedding(
   } =
     await loadCLIP();
 
-  // --------------------------------------------
+  // ====================================================
   // Load image
-  // --------------------------------------------
+  // ====================================================
 
   const image =
     await loadImage(
       imageSource
     );
 
-  // --------------------------------------------
+  // ====================================================
   // Process image
-  // --------------------------------------------
+  // ====================================================
 
   console.log(
     "Processing image with LOCAL CLIP..."
@@ -352,9 +391,9 @@ export async function generateImageEmbedding(
       image
     );
 
-  // --------------------------------------------
+  // ====================================================
   // Run vision model
-  // --------------------------------------------
+  // ====================================================
 
   console.log(
     "Running LOCAL CLIP vision model..."
@@ -365,17 +404,19 @@ export async function generateImageEmbedding(
       imageInputs
     );
 
-  // --------------------------------------------
+  // ====================================================
   // Get image embedding
-  // --------------------------------------------
+  // ====================================================
 
   const imageEmbeds =
     output?.image_embeds;
 
   if (!imageEmbeds) {
+
     throw new Error(
       "CLIP did not return image_embeds"
     );
+
   }
 
   const rawEmbedding =
@@ -384,34 +425,41 @@ export async function generateImageEmbedding(
     ) as number[];
 
   if (
-    !rawEmbedding ||
     rawEmbedding.length === 0
   ) {
+
     throw new Error(
       "CLIP returned an empty embedding"
     );
+
   }
 
-  // --------------------------------------------
+  // ====================================================
   // Normalize
-  // --------------------------------------------
+  // ====================================================
 
   const embedding =
     normalizeEmbedding(
       rawEmbedding
     );
 
-  // --------------------------------------------
+  // ====================================================
   // Verify 512 dimensions
-  // --------------------------------------------
+  // ====================================================
 
   if (
     embedding.length !== 512
   ) {
+
     throw new Error(
       `Expected 512-dimensional CLIP embedding, got ${embedding.length}`
     );
+
   }
+
+  // ====================================================
+  // Success
+  // ====================================================
 
   console.log(
     "========================================"

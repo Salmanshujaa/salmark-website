@@ -1,11 +1,14 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "../i18n/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { getQuote } from "../services/quote.service";
 
 export default function QuoteButton() {
   const [count, setCount] = useState(0);
+
+  const t = useTranslations("navbar");
 
   useEffect(() => {
     function updateCount() {
@@ -26,7 +29,7 @@ export default function QuoteButton() {
       href="/quote"
       className="font-medium hover:text-blue-600 transition"
     >
-      🛒 Quote ({count})
+      🛒 {t("quoteButton")} ({count})
     </Link>
   );
 }

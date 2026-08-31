@@ -1,15 +1,14 @@
+ 
 import { NextResponse } from "next/server";
 import { supabase } from "../../../lib/supabase";
 
 
 export async function GET(
-  request:Request
-){
-
+  request: Request
+) {
 
   const { searchParams } =
     new URL(request.url);
-
 
 
   const ids =
@@ -20,56 +19,49 @@ export async function GET(
       .filter(Boolean);
 
 
-
-
-
-  if(!ids || ids.length === 0){
-
+  if (
+    !ids ||
+    ids.length === 0
+  ) {
 
     return NextResponse.json({
-
-      products:[]
-
+      products: [],
     });
 
-
   }
-
-
-
-
-
 
 
   const {
     data,
-    error
-  }
-  =
-  await supabase
-    .from("products")
-    .select(
-      `
-      id,
-      name,
-      model_number,
-      price,
-      image_url
-      `
-    )
-    .in(
-      "id",
-      ids
-    );
+    error,
+  } =
+    await supabase
+      .from("products")
+      .select(
+        `
+        id,
+        name,
+        name_ar,
+        model_number,
+        price,
+        image_url,
+        category,
+        category_id,
+
+        categories(
+          id,
+          name,
+          name_ar
+        )
+        `
+      )
+      .in(
+        "id",
+        ids
+      );
 
 
-
-
-
-
-
-  if(error){
-
+  if (error) {
 
     console.error(
       "FAVORITES ERROR:",
@@ -78,31 +70,22 @@ export async function GET(
 
 
     return NextResponse.json(
-
       {
-        error:error.message
+        error:
+          error.message,
       },
-
       {
-        status:500
+        status: 500,
       }
-
     );
-
 
   }
 
 
-
-
-
-
-
   return NextResponse.json({
-
-    products:data || []
-
+    products:
+      data || [],
   });
 
-
 }
+ 

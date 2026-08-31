@@ -3,796 +3,436 @@
 import ExcelJS from "exceljs";
 import { supabase } from "../../../lib/supabase";
 
-
 export async function importProducts(formData: FormData) {
-
-
   console.log("========== IMPORT V2 START ==========");
 
-
-
-  const excelFile =
-    formData.get("excel") as File;
-
-
-
-  const imageFiles =
-    formData.getAll("images") as File[];
-
-
-
+  const excelFile = formData.get("excel") as File;
+  const imageFiles = formData.getAll("images") as File[];
 
   if (!excelFile) {
-
-    throw new Error(
-      "Excel file missing"
-    );
-
+    throw new Error("Excel file missing");
   }
 
-
-
-
-
-  console.log(
-    "Excel:",
-    excelFile.name
-  );
-
-
-  console.log(
-    "Images:",
-    imageFiles.length
-  );
-
-
-
-
-
-
+  console.log("Excel:", excelFile.name);
+  console.log("Images:", imageFiles.length);
 
   // =========================
   // READ EXCEL
   // =========================
 
+  const excelBuffer = await excelFile.arrayBuffer();
 
-  const excelBuffer =
-    await excelFile.arrayBuffer();
+  const workbook = new ExcelJS.Workbook();
 
+  await workbook.xlsx.load(excelBuffer);
 
+  const worksheet = workbook.worksheets[0];
 
-  const workbook =
-    new ExcelJS.Workbook();
+  const products: any[] = [];
+  const duplicateModels: string[] = [];
+  const modelTracker = new Set<string>();
 
+  worksheet.eachRow((row, rowNumber) => {
+    if (rowNumber === 1) {
+      return;
+    }
 
+    const model = String(
+      row.getCell(1).value || ""
+    ).trim();
 
-  await workbook.xlsx.load(
-    excelBuffer
-  );
+    if (!model) {
+      return;
+    }
 
+    if (modelTracker.has(model)) {
+      duplicateModels.push(model);
+      return;
+    }
 
+    modelTracker.add(model);
 
-  const worksheet =
-    workbook.worksheets[0];
+    products.push({
+      model_number: model,
 
+      name: String(
+        row.getCell(5).value || ""
+      ).trim(),
 
+      category: String(
+        row.getCell(4).value || ""
+      ).trim(),
 
+      price: Number(
+        row.getCell(3).value || 0
+      ),
 
-  const products:any[] = [];
-
-  const duplicateModels:string[] = [];
-
-  const modelTracker =
-    new Set<string>();
-
-
-
-
-  worksheet.eachRow(
-    (row,rowNumber)=>{
-
-
-      if(rowNumber === 1)
-        return;
-
-
-
-      const model =
-        String(
-          row.getCell(1).value || ""
-        )
-        .trim();
-
-
-
-      if(!model)
-        return;
-
-
-
-
-
-      if(
-        modelTracker.has(model)
-      ){
-
-        duplicateModels.push(
-          model
-        );
-
-        return;
-
-      }
-
-
-
-
-      modelTracker.add(model);
-
-
-
-
-      products.push({
-
-        model_number:
-          model,
-
-
-        name:
-          String(
-            row.getCell(5).value || ""
-          )
-          .trim(),
-
-
-
-        category:
-          String(
-            row.getCell(4).value || ""
-          )
-          .trim(),
-
-
-
-        price:
-          Number(
-            row.getCell(3).value || 0
-          ),
-
-
-
-        min_order:
-          Number(
-            row.getCell(6).value || 12
-          ),
-
-
-      });
-
-
-
+      min_order: Number(
+        row.getCell(6).value || 12
+      ),
     });
-
-
+  });
 
   console.log(
     "Excel Products:",
     products.length
   );
 
-
   console.log(
     "Duplicates:",
     duplicateModels.length
   );
 
-
-
-
-
-
-
-
   // =========================
   // BUILD IMAGE MAP
   // =========================
 
+  const images: Record<string, File> = {};
 
-  const images:
-    Record<string,File>
-    = {};
-
-
-
-
-  for(
-    const file of imageFiles
-  ){
-
-
-    const model =
-      file.name
+  for (const file of imageFiles) {
+    const model = file.name
       .split(".")[0]
       .trim();
 
-
-
-    if(model){
-
+    if (model) {
       images[model] = file;
-
     }
-
-
   }
-
-
-
 
   console.log(
     "Image Map:",
     Object.keys(images).length
   );
 
-
-
-
-
-
   // =========================
   // LOAD EXISTING PRODUCTS
   // =========================
 
-
-  const models =
-    products.map(
-      p=>p.model_number
-    );
-
-
+  const models = products.map(
+    (p) => p.model_number
+  );
 
   const {
     data: existingProducts,
-    error: existingError
-  }
-  =
-  await supabase
-  .from("products")
-  .select(
-    "id, model_number"
-  )
-  .in(
-    "model_number",
-    models
-  );
+    error: existingError,
+  } = await supabase
+    .from("products")
+    .select("id, model_number")
+    .in("model_number", models);
 
-
-
-  if(existingError){
-
+  if (existingError) {
     throw existingError;
-
   }
 
+  const existingMap: Record<
+    string,
+    string
+  > = {};
 
-
-
-
-  const existingMap:
-    Record<string,string>
-    = {};
-
-
-
-  existingProducts?.forEach(
-    product=>{
-
-      existingMap[
-        product.model_number
-      ] =
+  existingProducts?.forEach((product) => {
+    existingMap[product.model_number] =
       product.id;
-
-    }
-  );
-
-
-
-
+  });
 
   console.log(
     "Existing Products:",
     Object.keys(existingMap).length
   );
 
-
-
-
-
   let imported = 0;
-
   let updated = 0;
-
   let uploadedImages = 0;
-
   let errors = 0;
 
-
-
-  const errorList:any[] = [];
+  const errorList: any[] = [];
 
   // =========================
   // IMAGE UPLOAD FUNCTION
   // =========================
 
-
   async function uploadImage(
-    model_number:string
+    model_number: string
   ) {
+    const file = images[model_number];
 
-
-    const file =
-      images[model_number];
-
-
-
-    if(!file)
+    if (!file) {
       return null;
-
-
-
+    }
 
     try {
-
-
       const ext =
         file.name
-        .split(".")
-        .pop()
-        ?.toLowerCase()
-        || "png";
-
-
+          .split(".")
+          .pop()
+          ?.toLowerCase() || "png";
 
       const path =
         `${model_number}.${ext}`;
 
+      const { error } =
+        await supabase.storage
+          .from("product-images")
+          .upload(
+            path,
+            file,
+            {
+              upsert: true,
+              contentType: file.type,
+            }
+          );
 
-
-
-
-      const {
-        error
-      } =
-      await supabase.storage
-      .from("product-images")
-      .upload(
-        path,
-        file,
-        {
-          upsert:true,
-          contentType:
-            file.type,
-        }
-      );
-
-
-
-
-      if(error){
-
+      if (error) {
         throw error;
-
       }
 
-
-
-
-      const {
-        data
-      }
-      =
-      supabase.storage
-      .from("product-images")
-      .getPublicUrl(
-        path
-      );
-
-
+      const { data } =
+        supabase.storage
+          .from("product-images")
+          .getPublicUrl(path);
 
       uploadedImages++;
 
-
-
       return data.publicUrl;
 
-
-
-    }
-    catch(error:any){
-
-
+    } catch (error: any) {
       errors++;
 
-
       errorList.push({
-
         model_number,
-
-        error:
-          "Image upload failed"
-
+        error: "Image upload failed",
       });
-
-
 
       console.log(
         "IMAGE ERROR",
         model_number,
-        error.message
+        error?.message
       );
 
-
-
       return null;
-
     }
-
-
   }
-
-
-
-
-
-
-
-
 
   // =========================
   // PROCESS PRODUCTS
   // =========================
 
-
-  for(
-    const product of products
-  ){
-
-
-
+  for (const product of products) {
     try {
-
-
-
       const imageUrl =
         await uploadImage(
           product.model_number
         );
 
-
-
-
-
       // =========================
       // UPDATE EXISTING
       // =========================
 
-
-      if(
+      if (
         existingMap[
           product.model_number
         ]
-      ){
+      ) {
+        if (imageUrl) {
+          const { error } =
+            await supabase
+              .from("products")
+              .update({
+                image_url: imageUrl,
+              })
+              .eq(
+                "id",
+                existingMap[
+                  product.model_number
+                ]
+              );
 
-
-
-        if(imageUrl){
-
-
-          const {
-            error
-          }
-          =
-          await supabase
-          .from("products")
-          .update({
-
-            image_url:
-              imageUrl
-
-          })
-          .eq(
-            "id",
-            existingMap[
-              product.model_number
-            ]
-          );
-
-
-
-          if(error)
+          if (error) {
             throw error;
-
-
+          }
 
           updated++;
-
-
         }
 
-
-
         continue;
-
-
       }
-
-
-
-
-
-
-
 
       // =========================
       // CATEGORY CHECK
       // =========================
 
-
       let {
-        data:categoryData
-      }
-      =
-      await supabase
-      .from("categories")
-      .select("id")
-      .eq(
-        "name",
-        product.category
-      )
-      .maybeSingle();
-
-
-
-
-
-
-
-      if(!categoryData){
-
-
-
-        const {
-          data:newCategory,
-          error
-        }
-        =
-        await supabase
+        data: categoryData,
+      } = await supabase
         .from("categories")
-        .insert({
+        .select("id")
+        .eq(
+          "name",
+          product.category
+        )
+        .maybeSingle();
 
-          name:
-            product.category
+      // =========================
+      // CREATE CATEGORY
+      // =========================
 
-        })
-        .select()
-        .single();
+      if (!categoryData) {
+        const {
+          data: newCategory,
+          error,
+        } = await supabase
+          .from("categories")
+          .insert({
+            name: product.category,
+          })
+          .select("id")
+          .single();
 
-
-
-
-        if(error)
+        if (error) {
           throw error;
-
-
-
+        }
 
         categoryData =
           newCategory;
+      }
 
+      // =========================
+      // FINAL CATEGORY SAFETY CHECK
+      // =========================
 
+      if (!categoryData) {
+        throw new Error(
+          `Category "${product.category}" could not be found or created`
+        );
       }
 
       // =========================
       // INSERT NEW PRODUCT
       // =========================
 
-
       const {
-        error:insertError
-      }
-      =
-      await supabase
-      .from("products")
-      .insert({
+        error: insertError,
+      } = await supabase
+        .from("products")
+        .insert({
+          model_number:
+            product.model_number,
 
-        model_number:
-          product.model_number,
+          name:
+            product.name,
 
+          category:
+            product.category,
 
-        name:
-          product.name,
+          category_id:
+            categoryData.id,
 
+          price:
+            product.price,
 
-        category:
-          product.category,
+          min_order:
+            product.min_order,
 
+          stock: 0,
 
-        category_id:
-          categoryData.id,
+          status: true,
 
+          image_url:
+            imageUrl,
+        });
 
-        price:
-          product.price,
-
-
-        min_order:
-          product.min_order,
-
-
-        stock:
-          0,
-
-
-        status:
-          true,
-
-
-        image_url:
-          imageUrl,
-
-
-      });
-
-
-
-
-
-      if(insertError)
+      if (insertError) {
         throw insertError;
-
-
-
+      }
 
       imported++;
-
-
-
 
       console.log(
         "IMPORTED:",
         product.model_number
       );
 
-
-
-
-
-    }
-    catch(error:any){
-
-
-
+    } catch (error: any) {
       errors++;
 
-
-
       errorList.push({
-
         model_number:
           product.model_number,
 
-
         error:
-          error.message
-
+          error?.message ||
+          "Unknown product error",
       });
-
-
 
       console.log(
         "PRODUCT ERROR:",
         product.model_number,
-        error.message
+        error?.message
       );
-
-
-
     }
-
-
-
   }
-
-
-
-
-
-
-
 
   // =========================
   // FINAL REPORT
   // =========================
 
-
   console.log(
     "========== IMPORT REPORT =========="
   );
-
 
   console.log(
     "Total Excel:",
     products.length
   );
 
-
   console.log(
     "New Products:",
     imported
   );
-
 
   console.log(
     "Updated Images:",
     updated
   );
 
-
   console.log(
     "Images Uploaded:",
     uploadedImages
   );
-
 
   console.log(
     "Duplicates:",
     duplicateModels.length
   );
 
-
   console.log(
     "Errors:",
     errors
   );
 
-
-
-  if(
+  if (
     duplicateModels.length
-  ){
-
+  ) {
     console.log(
       "Duplicate Models:",
       duplicateModels
     );
-
   }
 
-
-
-
-  if(
+  if (
     errorList.length
-  ){
-
+  ) {
     console.log(
       "Error List:",
       errorList
     );
-
   }
-
-
-
-
 
   console.log(
     "=================================="
   );
 
-
   console.log(
     "========== IMPORT FINISHED =========="
   );
-
 }
+

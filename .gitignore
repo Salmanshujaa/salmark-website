@@ -42,3 +42,5 @@ next-env.d.ts
 
 # Local CLIP model
 /models/clip-vit-base-patch32/
+
+.vercel

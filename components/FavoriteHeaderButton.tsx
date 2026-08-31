@@ -1,53 +1,39 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 export default function FavoriteButton() {
-
   const [count, setCount] = useState(0);
 
+  const t = useTranslations("navbar");
 
   useEffect(() => {
-
     function updateFavorites() {
-
-      const favorites =
-        JSON.parse(
-          localStorage.getItem("favorites") || "[]"
-        );
-
+      const favorites = JSON.parse(
+        localStorage.getItem("favorites") || "[]"
+      );
 
       setCount(favorites.length);
-
     }
 
-
     updateFavorites();
-
 
     window.addEventListener(
       "favoritesUpdated",
       updateFavorites
     );
 
-
     return () => {
-
       window.removeEventListener(
         "favoritesUpdated",
         updateFavorites
       );
-
     };
-
-
   }, []);
 
-
-
   return (
-
     <Link
       href="/favorites"
       className="
@@ -57,12 +43,9 @@ export default function FavoriteButton() {
         transition
       "
     >
-
-      ❤️ Favorites
-
+      ❤️ {t("favorites")}
 
       {count > 0 && (
-
         <span
           className="
             absolute
@@ -81,11 +64,7 @@ export default function FavoriteButton() {
         >
           {count}
         </span>
-
       )}
-
     </Link>
-
   );
-
 }

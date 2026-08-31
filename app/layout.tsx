@@ -1,32 +1,34 @@
+ 
 import type { Metadata } from "next";
-import "./globals.css";
+import { getLocale } from "next-intl/server";
 
-import Navbar from "../components/Navbar";
-import Footer from "../components/Footer";
+import "./globals.css";
 
 export const metadata: Metadata = {
   title: "SALMARK Wholesale Platform",
   description: "SALMARK B2B Wholesale Platform",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
+  const locale = await getLocale();
+
+  const direction = locale === "ar" ? "rtl" : "ltr";
+
   return (
-    <html lang="en">
-      <body className="bg-gray-50 text-gray-900">
-
-        <Navbar />
-
-        <main className="min-h-screen">
-          {children}
-        </main>
-
-        <Footer />
-
+    <html lang={locale} dir={direction}>
+      <body
+        className="
+          bg-[#faf9f6]
+          text-[#222]
+        "
+      >
+        {children}
       </body>
     </html>
   );
 }
+ 

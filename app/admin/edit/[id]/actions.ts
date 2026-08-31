@@ -83,13 +83,16 @@ export async function updateProduct(
 
 
 
-  if(updateError){
+if (updateError) {
+  console.error(
+    "UPDATE PRODUCT ERROR:",
+    updateError
+  );
 
-    throw new Error(
-      updateError.message
-    );
-
-  }
+  throw new Error(
+    updateError.message
+  );
+}
 
 
 
@@ -376,21 +379,25 @@ export async function updateProduct(
       );
 
 
+console.log(
+  "STARTING PRODUCT UPDATE"
+);
 
+console.log(
+  "SUPABASE URL:",
+  process.env.NEXT_PUBLIC_SUPABASE_URL
+);
 
-
-    await supabase
-      .from("products")
-      .update({
-
-        image_url:
-          data.publicUrl
-
-      })
-      .eq(
-        "id",
-        id
-      );
+const {
+  error: updateError
+} =
+await supabase
+  .from("products")
+  .update(updateData)
+  .eq(
+    "id",
+    id
+  );
 
 
   }
@@ -768,3 +775,203 @@ export async function setCoverImage(
 
 
 }
+
+
+// ===============================
+// Update Existing Product Image
+// ===============================
+
+export async function updateProductMediaImage(
+  mediaId: number,
+  file: File
+) {
+  if (!file || file.size === 0) {
+    throw new Error(
+      "No image file provided."
+    );
+  }
+
+  // Get existing media
+  const {
+    data: existingImage,
+    error: fetchError,
+  } = await supabase
+    .from("product_media")
+    .select("*")
+    .eq("id", mediaId)
+    .single();
+
+  if (fetchError) {
+    throw new Error(
+      fetchError.message
+    );
+  }
+
+  if (!existingImage) {
+    throw new Error(
+      "Image not found."
+    );
+  }
+
+  // Get file extension
+  const extension =
+    file.name
+      .split(".")
+      .pop()
+      ?.toLowerCase() || "webp";
+
+  // Create unique filename
+  const fileName =
+    `${Date.now()}-${Math.random()
+      .toString(36)
+      .substring(2)}.${extension}`;
+
+  // Upload edited image
+  const {
+    error: uploadError,
+  } = await supabase.storage
+    .from("products")
+    .upload(
+      fileName,
+      file
+    );
+
+  if (uploadError) {
+    throw new Error(
+      uploadError.message
+    );
+  }
+
+  // Get public URL
+  const {
+    data: publicUrlData,
+  } =
+    supabase.storage
+      .from("products")
+      .getPublicUrl(
+        fileName
+      );
+
+  const newUrl =
+    publicUrlData.publicUrl;
+
+  // Update product_media
+  const {
+    error: updateError,
+  } = await supabase
+    .from("product_media")
+    .update({
+      url: newUrl,
+    })
+    .eq(
+      "id",
+      mediaId
+    );
+
+  if (updateError) {
+    // Remove newly uploaded file
+    // if database update fails.
+    await supabase.storage
+      .from("products")
+      .remove([
+        fileName,
+      ]);
+
+    throw new Error(
+      updateError.message
+    );
+  }
+
+  // If this image is the cover,
+  // update the main product image too.
+  if (
+    existingImage.is_cover
+  ) {
+    const {
+      error: productError,
+    } = await supabase
+      .from("products")
+      .update({
+        image_url: newUrl,
+      })
+      .eq(
+        "id",
+        existingImage.product_id
+      );
+
+    if (productError) {
+      throw new Error(
+        productError.message
+      );
+    }
+  }
+
+  // Refresh pages
+  revalidatePath(
+    `/admin/edit/${existingImage.product_id}`
+  );
+
+  revalidatePath(
+    `/products/${existingImage.product_id}`
+  );
+
+  return {
+    success: true,
+    url: newUrl,
+  };
+}
+
+
+// ============================================
+// UPDATE PRODUCT MEDIA ORDER
+// ============================================
+
+export async function updateProductMediaOrder(
+  productId: number,
+  orderedIds: number[]
+) {
+  try {
+    for (
+      let index = 0;
+      index < orderedIds.length;
+      index++
+    ) {
+      const { error } =
+        await supabase
+          .from("product_media")
+          .update({
+            sortorder: index,
+          })
+          .eq(
+            "id",
+            orderedIds[index]
+          )
+          .eq(
+            "product_id",
+            productId
+          );
+
+      if (error) {
+        throw new Error(
+          error.message
+        );
+      }
+    }
+
+    revalidatePath(
+      `/admin/edit/${productId}`
+    );
+
+    revalidatePath(
+      `/products/${productId}`
+    );
+  } catch (error) {
+    console.error(
+      "UPDATE MEDIA ORDER ERROR:",
+      error
+    );
+
+    throw error;
+  }
+}
+

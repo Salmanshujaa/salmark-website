@@ -7,7 +7,6 @@ import {
 
 import Link from "next/link";
 
-
 // ============================================
 // Types
 // ============================================
@@ -23,13 +22,11 @@ interface SearchResult {
   similarity: number;
 }
 
-
 // ============================================
 // Page
 // ============================================
 
 export default function VisualSearchPage() {
-
   const [file, setFile] =
     useState<File | null>(null);
 
@@ -48,25 +45,17 @@ export default function VisualSearchPage() {
   const [dragActive, setDragActive] =
     useState(false);
 
-
   // ============================================
   // Cleanup preview URL
   // ============================================
 
   useEffect(() => {
-
     return () => {
-
       if (preview) {
-        URL.revokeObjectURL(
-          preview
-        );
+        URL.revokeObjectURL(preview);
       }
-
     };
-
   }, [preview]);
-
 
   // ============================================
   // Select image
@@ -75,70 +64,43 @@ export default function VisualSearchPage() {
   function selectImage(
     selectedFile: File
   ) {
-
     setError("");
 
-
     if (
-      !selectedFile.type.startsWith(
-        "image/"
-      )
+      !selectedFile.type.startsWith("image/")
     ) {
-
       setError(
         "Please select a valid image."
       );
-
       return;
     }
-
 
     const maxSize =
       10 * 1024 * 1024;
 
-
     if (
-      selectedFile.size >
-      maxSize
+      selectedFile.size > maxSize
     ) {
-
       setError(
         "Image must be smaller than 10MB."
       );
-
       return;
     }
 
-
     if (preview) {
-
-      URL.revokeObjectURL(
-        preview
-      );
-
+      URL.revokeObjectURL(preview);
     }
-
 
     const objectUrl =
       URL.createObjectURL(
         selectedFile
       );
 
-
-    setFile(
-      selectedFile
-    );
-
-    setPreview(
-      objectUrl
-    );
-
+    setFile(selectedFile);
+    setPreview(objectUrl);
     setResults([]);
-
     setError("");
-
   }
-
 
   // ============================================
   // File input
@@ -147,108 +109,80 @@ export default function VisualSearchPage() {
   function handleFile(
     e: React.ChangeEvent<HTMLInputElement>
   ) {
-
     const selected =
       e.target.files?.[0];
-
 
     if (!selected) {
       return;
     }
 
-
-    selectImage(
-      selected
-    );
-
+    selectImage(selected);
   }
-
 
   // ============================================
   // Drag & Drop
   // ============================================
 
   function handleDragOver(
-    e: React.DragEvent<HTMLDivElement>
+    e: React.DragEvent<HTMLLabelElement>
   ) {
-
     e.preventDefault();
+    e.stopPropagation();
 
     setDragActive(true);
-
   }
-
 
   function handleDragLeave(
-    e: React.DragEvent<HTMLDivElement>
+    e: React.DragEvent<HTMLLabelElement>
   ) {
-
     e.preventDefault();
+    e.stopPropagation();
 
     setDragActive(false);
-
   }
 
-
   function handleDrop(
-    e: React.DragEvent<HTMLDivElement>
+    e: React.DragEvent<HTMLLabelElement>
   ) {
-
     e.preventDefault();
+    e.stopPropagation();
 
     setDragActive(false);
-
 
     const droppedFile =
       e.dataTransfer.files?.[0];
-
 
     if (!droppedFile) {
       return;
     }
 
-
-    selectImage(
-      droppedFile
-    );
-
+    selectImage(droppedFile);
   }
-
 
   // ============================================
   // Search image
   // ============================================
 
   async function searchImage() {
-
     if (!file) {
-
       setError(
         "Please select an image first."
       );
-
       return;
     }
 
-
     try {
-
       setLoading(true);
-
       setError("");
-
       setResults([]);
-
 
       const formData =
         new FormData();
-
 
       formData.append(
         "image",
         file
       );
-
 
       const response =
         await fetch(
@@ -259,111 +193,74 @@ export default function VisualSearchPage() {
           }
         );
 
-
       const text =
         await response.text();
 
-
       let data: any;
 
-
       try {
-
         data =
-          JSON.parse(
-            text
-          );
-
+          JSON.parse(text);
       } catch {
-
         throw new Error(
           "Server returned an invalid response."
         );
-
       }
-
 
       if (!response.ok) {
-
         throw new Error(
-          data.error ||
+          data?.error ||
           "Image search failed."
         );
-
       }
-
 
       const searchResults =
         Array.isArray(
-          data.results
+          data?.results
         )
           ? data.results
           : [];
 
-
       setResults(
         searchResults
       );
-
-
     } catch (error) {
-
       console.error(
         "VISUAL SEARCH ERROR:",
         error
       );
-
 
       setError(
         error instanceof Error
           ? error.message
           : "Image search failed."
       );
-
-
     } finally {
-
       setLoading(false);
-
     }
-
   }
-
 
   // ============================================
   // Reset
   // ============================================
 
   function resetSearch() {
-
     if (preview) {
-
-      URL.revokeObjectURL(
-        preview
-      );
-
+      URL.revokeObjectURL(preview);
     }
 
-
     setFile(null);
-
     setPreview("");
-
     setResults([]);
-
     setError("");
-
     setDragActive(false);
-
   }
-
 
   // ============================================
   // Render
   // ============================================
 
   return (
-
     <main
       className="
         min-h-screen
@@ -374,7 +271,6 @@ export default function VisualSearchPage() {
         lg:py-14
       "
     >
-
       <div
         className="
           mx-auto
@@ -392,7 +288,6 @@ export default function VisualSearchPage() {
             text-center
           "
         >
-
           <div
             className="
               mb-3
@@ -406,7 +301,6 @@ export default function VisualSearchPage() {
             SALMARK Visual Search
           </div>
 
-
           <h1
             className="
               text-3xl
@@ -418,7 +312,6 @@ export default function VisualSearchPage() {
           >
             Search by Image
           </h1>
-
 
           <p
             className="
@@ -432,9 +325,7 @@ export default function VisualSearchPage() {
             discover visually similar
             products from SALMARK.
           </p>
-
         </div>
-
 
         {/* ====================================== */}
         {/* Search Area */}
@@ -446,7 +337,6 @@ export default function VisualSearchPage() {
             max-w-3xl
           "
         >
-
           <div
             className="
               rounded-3xl
@@ -463,7 +353,6 @@ export default function VisualSearchPage() {
             {/* ================================== */}
 
             {!preview && (
-
               <label
                 onDragOver={
                   handleDragOver
@@ -512,7 +401,6 @@ export default function VisualSearchPage() {
                   📷
                 </div>
 
-
                 <h2
                   className="
                     text-xl
@@ -522,7 +410,6 @@ export default function VisualSearchPage() {
                 >
                   Upload an image
                 </h2>
-
 
                 <p
                   className="
@@ -535,7 +422,6 @@ export default function VisualSearchPage() {
                   or click to browse
                 </p>
 
-
                 <p
                   className="
                     mt-3
@@ -547,7 +433,6 @@ export default function VisualSearchPage() {
                   Maximum 10MB
                 </p>
 
-
                 <input
                   type="file"
                   accept="image/*"
@@ -556,18 +441,14 @@ export default function VisualSearchPage() {
                   }
                   className="hidden"
                 />
-
               </label>
-
             )}
-
 
             {/* ================================== */}
             {/* Preview */}
             {/* ================================== */}
 
             {preview && (
-
               <div>
 
                 <div
@@ -577,7 +458,6 @@ export default function VisualSearchPage() {
                     bg-gray-100
                   "
                 >
-
                   <img
                     src={preview}
                     alt="Selected search image"
@@ -588,9 +468,7 @@ export default function VisualSearchPage() {
                       object-contain
                     "
                   />
-
                 </div>
-
 
                 {/* Image actions */}
 
@@ -603,7 +481,6 @@ export default function VisualSearchPage() {
                     sm:flex-row
                   "
                 >
-
                   <button
                     type="button"
                     onClick={
@@ -624,9 +501,7 @@ export default function VisualSearchPage() {
                       disabled:opacity-50
                     "
                   >
-
                     {loading ? (
-
                       <span
                         className="
                           flex
@@ -635,7 +510,6 @@ export default function VisualSearchPage() {
                           gap-2
                         "
                       >
-
                         <span
                           className="
                             h-4
@@ -649,17 +523,11 @@ export default function VisualSearchPage() {
                         />
 
                         Searching...
-
                       </span>
-
                     ) : (
-
                       "🔎 Find Similar Products"
-
                     )}
-
                   </button>
-
 
                   <button
                     type="button"
@@ -684,20 +552,15 @@ export default function VisualSearchPage() {
                   >
                     Change Image
                   </button>
-
                 </div>
-
               </div>
-
             )}
-
 
             {/* ================================== */}
             {/* Error */}
             {/* ================================== */}
 
             {error && (
-
               <div
                 className="
                   mt-5
@@ -712,20 +575,16 @@ export default function VisualSearchPage() {
               >
                 {error}
               </div>
-
             )}
 
           </div>
-
         </section>
-
 
         {/* ====================================== */}
         {/* Results */}
         {/* ====================================== */}
 
         {results.length > 0 && (
-
           <section
             className="
               mt-14
@@ -743,7 +602,6 @@ export default function VisualSearchPage() {
                 sm:justify-between
               "
             >
-
               <div>
 
                 <div
@@ -758,7 +616,6 @@ export default function VisualSearchPage() {
                   Visual Matches
                 </div>
 
-
                 <h2
                   className="
                     mt-1
@@ -772,7 +629,6 @@ export default function VisualSearchPage() {
 
               </div>
 
-
               <div
                 className="
                   text-sm
@@ -781,9 +637,7 @@ export default function VisualSearchPage() {
               >
                 {results.length} products found
               </div>
-
             </div>
-
 
             <div
               className="
@@ -795,11 +649,8 @@ export default function VisualSearchPage() {
                 xl:grid-cols-4
               "
             >
-
               {results.map(
-                (
-                  product
-                ) => {
+                (product) => {
 
                   const similarity =
                     Math.max(
@@ -812,15 +663,12 @@ export default function VisualSearchPage() {
                       )
                     );
 
-
                   const percentage =
                     (
                       similarity * 100
                     ).toFixed(1);
 
-
                   return (
-
                     <Link
                       key={
                         product.id
@@ -850,7 +698,6 @@ export default function VisualSearchPage() {
                           bg-gray-100
                         "
                       >
-
                         <img
                           src={
                             product.image_url
@@ -869,7 +716,6 @@ export default function VisualSearchPage() {
                             group-hover:scale-105
                           "
                         />
-
 
                         {/* Similarity */}
 
@@ -890,9 +736,7 @@ export default function VisualSearchPage() {
                         >
                           {percentage}%
                         </div>
-
                       </div>
-
 
                       {/* Product information */}
 
@@ -914,7 +758,6 @@ export default function VisualSearchPage() {
                           {product.model_number}
                         </div>
 
-
                         {/* Name */}
 
                         <h3
@@ -929,7 +772,6 @@ export default function VisualSearchPage() {
                           {product.name}
                         </h3>
 
-
                         {/* Category */}
 
                         <div
@@ -942,7 +784,6 @@ export default function VisualSearchPage() {
                           {product.category}
                         </div>
 
-
                         {/* Price + MOQ */}
 
                         <div
@@ -954,7 +795,6 @@ export default function VisualSearchPage() {
                             gap-3
                           "
                         >
-
                           <span
                             className="
                               text-lg
@@ -964,7 +804,6 @@ export default function VisualSearchPage() {
                           >
                             ${product.price}
                           </span>
-
 
                           <span
                             className="
@@ -979,9 +818,7 @@ export default function VisualSearchPage() {
                           >
                             MOQ: {product.min_order}
                           </span>
-
                         </div>
-
 
                         {/* Similarity bar */}
 
@@ -994,7 +831,6 @@ export default function VisualSearchPage() {
                             bg-gray-100
                           "
                         >
-
                           <div
                             className="
                               h-full
@@ -1006,9 +842,7 @@ export default function VisualSearchPage() {
                                 `${percentage}%`,
                             }}
                           />
-
                         </div>
-
 
                         {/* Open product */}
 
@@ -1024,20 +858,13 @@ export default function VisualSearchPage() {
                         </div>
 
                       </div>
-
                     </Link>
-
                   );
-
                 }
               )}
-
             </div>
-
           </section>
-
         )}
-
 
         {/* ====================================== */}
         {/* No Results */}
@@ -1047,7 +874,6 @@ export default function VisualSearchPage() {
           file &&
           results.length === 0 &&
           !error && (
-
             <div
               className="
                 mx-auto
@@ -1060,7 +886,6 @@ export default function VisualSearchPage() {
                 text-center
               "
             >
-
               <div
                 className="
                   text-4xl
@@ -1068,7 +893,6 @@ export default function VisualSearchPage() {
               >
                 🔍
               </div>
-
 
               <h3
                 className="
@@ -1080,7 +904,6 @@ export default function VisualSearchPage() {
                 No similar products found
               </h3>
 
-
               <p
                 className="
                   mt-2
@@ -1091,14 +914,10 @@ export default function VisualSearchPage() {
                 Try another image with a
                 clearer view of the product.
               </p>
-
             </div>
-
           )}
 
       </div>
-
     </main>
-
   );
 }

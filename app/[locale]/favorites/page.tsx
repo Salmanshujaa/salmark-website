@@ -1,8 +1,7 @@
-import FavoriteProducts from "../../components/FavoriteProducts";
+import FavoriteProducts from "../../../components/FavoriteProducts";
 
 
-export default function FavoritesPage(){
-
+export default function FavoritesPage() {
 
   return (
 
@@ -14,7 +13,6 @@ export default function FavoritesPage(){
       py-12
       "
     >
-
 
       <h1
         className="
@@ -29,13 +27,11 @@ export default function FavoritesPage(){
       </h1>
 
 
-
       <FavoriteProducts />
 
 
     </main>
 
   );
-
 
 }

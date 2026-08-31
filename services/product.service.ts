@@ -3,13 +3,109 @@ import { supabase } from "../lib/supabase";
 
 
 // ======================================================
+// Product Types
+// ======================================================
+
+type ProductWithCategory = {
+  category?: {
+    id?: number;
+    name?: string | null;
+    name_ar?: string | null;
+  } | null;
+
+  categories?: {
+    id?: number;
+    name?: string | null;
+    name_ar?: string | null;
+  } | null;
+
+  name?: string | null;
+  name_ar?: string | null;
+
+  category?: string | null;
+  category_ar?: string | null;
+
+  [key: string]: any;
+};
+
+
+
+// ======================================================
+// Normalize Product
+// Convert categories.name_ar -> category_ar
+// ======================================================
+
+function normalizeProduct(
+  product: ProductWithCategory
+) {
+
+  const categoryRelation =
+    product.categories ||
+    product.category;
+
+  const categoryName =
+    typeof categoryRelation === "object" &&
+    categoryRelation !== null
+      ? categoryRelation.name || null
+      : typeof product.category === "string"
+        ? product.category
+        : null;
+
+  const categoryNameAr =
+    typeof categoryRelation === "object" &&
+    categoryRelation !== null
+      ? categoryRelation.name_ar || null
+      : product.category_ar || null;
+
+  return {
+    ...product,
+
+    category:
+      typeof product.category === "string"
+        ? product.category
+        : categoryName,
+
+    category_ar:
+      categoryNameAr,
+
+  };
+
+}
+
+
+
+// ======================================================
+// Normalize Products
+// ======================================================
+
+function normalizeProducts(
+  products: ProductWithCategory[] | null
+) {
+
+  return (
+    products || []
+  ).map(
+    normalizeProduct
+  );
+
+}
+
+
+
+// ======================================================
 // Get products + search + pagination
 // ======================================================
 
 export async function getProducts(
   search?: string,
   page: number = 1,
-  limit: number = 50
+  limit: number = 50,
+  filters?: {
+    category_id?: number;
+    min_price?: number;
+    max_price?: number;
+    status?: boolean;
+  }
 ) {
 
   const from =
@@ -26,22 +122,44 @@ export async function getProducts(
         `
         id,
         model_number,
+
         name,
+        name_ar,
+
         category,
         category_id,
+
         description,
+        description_ar,
+
         price,
         stock,
         status,
         image_url,
+        is_active,
         min_order,
-        created_at
+        created_at,
+
+        categories(
+          id,
+          name,
+          name_ar
+        )
         `,
         {
           count: "exact"
         }
+      )
+      .eq(
+        "is_active",
+        true
       );
 
+
+
+  // ==========================
+  // Search
+  // ==========================
 
   if (
     search &&
@@ -56,15 +174,88 @@ export async function getProducts(
 
     query =
       query.or(
-        `
-        model_number.ilike.%${cleanSearch}%,
-        name.ilike.%${cleanSearch}%,
-        category.ilike.%${cleanSearch}%,
-        description.ilike.%${cleanSearch}%
-        `
+        "model_number.ilike.%" +
+        cleanSearch +
+        "%,name.ilike.%" +
+        cleanSearch +
+        "%,name_ar.ilike.%" +
+        cleanSearch +
+        "%,category.ilike.%" +
+        cleanSearch +
+        "%,description.ilike.%" +
+        cleanSearch +
+        "%,description_ar.ilike.%" +
+        cleanSearch +
+        "%"
       );
+
   }
 
+
+
+  // ==========================
+  // Filters
+  // ==========================
+
+  if (
+    filters?.category_id
+  ) {
+
+    query =
+      query.eq(
+        "category_id",
+        filters.category_id
+      );
+
+  }
+
+
+
+  if (
+    filters?.status !== undefined
+  ) {
+
+    query =
+      query.eq(
+        "status",
+        filters.status
+      );
+
+  }
+
+
+
+  if (
+    filters?.min_price !== undefined
+  ) {
+
+    query =
+      query.gte(
+        "price",
+        filters.min_price
+      );
+
+  }
+
+
+
+  if (
+    filters?.max_price !== undefined
+  ) {
+
+    query =
+      query.lte(
+        "price",
+        filters.max_price
+      );
+
+  }
+
+
+
+  // ==========================
+  // Execute
+  // ==========================
 
   const {
     data,
@@ -84,6 +275,7 @@ export async function getProducts(
       );
 
 
+
   if (error) {
 
     console.error(
@@ -95,13 +287,17 @@ export async function getProducts(
     throw new Error(
       error.message
     );
+
   }
+
 
 
   return {
 
     products:
-      data || [],
+      normalizeProducts(
+        data as ProductWithCategory[] | null
+      ),
 
     total:
       count || 0
@@ -114,7 +310,7 @@ export async function getProducts(
 
 // ======================================================
 // Get single product
-// Media + Attributes + Variants
+// Media + Attributes + Variants + Category
 // ======================================================
 
 export async function getProductById(
@@ -131,16 +327,28 @@ export async function getProductById(
         `
         id,
         model_number,
+
         name,
+        name_ar,
+
         category,
         category_id,
+
         description,
+        description_ar,
+
         price,
         stock,
         status,
         image_url,
         min_order,
         created_at,
+
+        categories(
+          id,
+          name,
+          name_ar
+        ),
 
         product_media(
           id,
@@ -161,7 +369,6 @@ export async function getProductById(
           color,
           image_url
         )
-
         `
       )
       .eq(
@@ -169,6 +376,7 @@ export async function getProductById(
         id
       )
       .single();
+
 
 
   if (error) {
@@ -182,10 +390,14 @@ export async function getProductById(
     throw new Error(
       error.message
     );
+
   }
 
 
-  return data;
+
+  return normalizeProduct(
+    data as ProductWithCategory
+  );
 
 }
 
@@ -193,12 +405,12 @@ export async function getProductById(
 
 // ======================================================
 // Get Similar Products
-// Same category - exclude current product
+// Same category_id - exclude current product
 // ======================================================
 
 export async function getSimilarProducts(
   productId: number,
-  category: string,
+  categoryId: number,
   limit: number = 4
 ) {
 
@@ -212,24 +424,41 @@ export async function getSimilarProducts(
         `
         id,
         model_number,
+
         name,
+        name_ar,
+
         price,
         image_url,
+
         category,
-        min_order
+        category_id,
+
+        min_order,
+
+        categories(
+          id,
+          name,
+          name_ar
+        )
         `
       )
       .eq(
-        "category",
-        category
+        "category_id",
+        categoryId
       )
       .neq(
         "id",
         productId
       )
+      .eq(
+        "is_active",
+        true
+      )
       .limit(
         limit
       );
+
 
 
   if (error) {
@@ -243,10 +472,14 @@ export async function getSimilarProducts(
     throw new Error(
       error.message
     );
+
   }
 
 
-  return data || [];
+
+  return normalizeProducts(
+    data as ProductWithCategory[] | null
+  );
 
 }
 
@@ -259,14 +492,22 @@ export async function getSimilarProducts(
 export async function createProduct(
   product: {
     model_number: string;
+
     name: string;
+    name_ar?: string;
+
     category: string;
     category_id: number;
+
     description?: string;
+    description_ar?: string;
+
     price: number;
     stock: number;
     status: boolean;
+
     image_url?: string;
+
     min_order: number;
   }
 ) {
@@ -277,17 +518,28 @@ export async function createProduct(
   } =
     await supabase
       .from("products")
-      .insert(product)
+      .insert(
+        product
+      )
       .select()
       .single();
 
 
+
   if (error) {
+
+    console.error(
+      "CREATE PRODUCT ERROR:",
+      error
+    );
+
 
     throw new Error(
       error.message
     );
+
   }
+
 
 
   return data;
@@ -304,14 +556,22 @@ export async function updateProduct(
   id: number,
   product: {
     model_number: string;
+
     name: string;
+    name_ar?: string;
+
     category: string;
     category_id: number;
+
     description?: string;
+    description_ar?: string;
+
     price: number;
     stock: number;
     status: boolean;
+
     image_url?: string;
+
     min_order: number;
   }
 ) {
@@ -322,7 +582,9 @@ export async function updateProduct(
   } =
     await supabase
       .from("products")
-      .update(product)
+      .update(
+        product
+      )
       .eq(
         "id",
         id
@@ -331,12 +593,21 @@ export async function updateProduct(
       .single();
 
 
+
   if (error) {
+
+    console.error(
+      "UPDATE PRODUCT ERROR:",
+      error
+    );
+
 
     throw new Error(
       error.message
     );
+
   }
+
 
 
   return data;
@@ -365,12 +636,21 @@ export async function deleteProduct(
       );
 
 
+
   if (error) {
+
+    console.error(
+      "DELETE PRODUCT ERROR:",
+      error
+    );
+
 
     throw new Error(
       error.message
     );
+
   }
+
 
 
   return true;
@@ -397,20 +677,36 @@ export async function getFeaturedProducts(
         `
         id,
         model_number,
+
         name,
+        name_ar,
+
         category,
+        category_id,
+
         price,
         image_url,
-        min_order
+        min_order,
+
+        categories(
+          id,
+          name,
+          name_ar
+        )
         `
       )
       .eq(
         "featured",
         true
       )
+      .eq(
+        "is_active",
+        true
+      )
       .limit(
         limit
       );
+
 
 
   if (error) {
@@ -424,10 +720,14 @@ export async function getFeaturedProducts(
     throw new Error(
       error.message
     );
+
   }
 
 
-  return data || [];
+
+  return normalizeProducts(
+    data as ProductWithCategory[] | null
+  );
 
 }
 
@@ -451,12 +751,27 @@ export async function getNewArrivals(
         `
         id,
         model_number,
+
         name,
+        name_ar,
+
         category,
+        category_id,
+
         price,
         image_url,
-        min_order
+        min_order,
+
+        categories(
+          id,
+          name,
+          name_ar
+        )
         `
+      )
+      .eq(
+        "is_active",
+        true
       )
       .order(
         "created_at",
@@ -467,6 +782,7 @@ export async function getNewArrivals(
       .limit(
         limit
       );
+
 
 
   if (error) {
@@ -480,7 +796,61 @@ export async function getNewArrivals(
     throw new Error(
       error.message
     );
+
   }
+
+
+
+  return normalizeProducts(
+    data as ProductWithCategory[] | null
+  );
+
+}
+
+
+
+// ======================================================
+// Get Categories
+// ======================================================
+
+export async function getCategories() {
+
+  const {
+    data,
+    error
+  } =
+    await supabase
+      .from("categories")
+      .select(
+        `
+        id,
+        name,
+        name_ar
+        `
+      )
+      .order(
+        "name",
+        {
+          ascending: true
+        }
+      );
+
+
+
+  if (error) {
+
+    console.error(
+      "GET CATEGORIES ERROR:",
+      error
+    );
+
+
+    throw new Error(
+      error.message
+    );
+
+  }
+
 
 
   return data || [];

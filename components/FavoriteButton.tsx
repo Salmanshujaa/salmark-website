@@ -1,119 +1,70 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
+export default function FavoriteButton() {
+  const [count, setCount] = useState(0);
 
-export default function FavoriteButton({
-  productId,
-}:{
-  productId:number;
-}){
+  const t = useTranslations("navbar");
 
-
-  const [favorite,setFavorite] =
-    useState(false);
-
-
-
-  useEffect(()=>{
-
-
-    const favorites:number[] =
-      JSON.parse(
+  useEffect(() => {
+    function updateFavorites() {
+      const favorites = JSON.parse(
         localStorage.getItem("favorites") || "[]"
       );
 
-
-    setFavorite(
-      favorites.includes(productId)
-    );
-
-
-  },[productId]);
-
-
-
-
-
-  function toggleFavorite(){
-
-
-    let favorites:number[] =
-      JSON.parse(
-        localStorage.getItem("favorites") || "[]"
-      );
-
-
-
-    if(
-      favorites.includes(productId)
-    ){
-
-      favorites =
-        favorites.filter(
-          id=>id !== productId
-        );
-
-
-      setFavorite(false);
-
-
-    }else{
-
-
-      favorites.push(productId);
-
-
-      setFavorite(true);
-
+      setCount(favorites.length);
     }
 
+    updateFavorites();
 
-
-    localStorage.setItem(
-      "favorites",
-      JSON.stringify(favorites)
+    window.addEventListener(
+      "favoritesUpdated",
+      updateFavorites
     );
 
-
-
-    window.dispatchEvent(
-      new Event("favoritesUpdated")
-    );
-
-
-  }
-
-
-
-
+    return () => {
+      window.removeEventListener(
+        "favoritesUpdated",
+        updateFavorites
+      );
+    };
+  }, []);
 
   return (
-
-    <button
-
-      onClick={toggleFavorite}
-
+    <Link
+      href="/favorites"
       className="
-      border
-      rounded-full
-      px-5
-      py-2
-      hover:bg-gray-100
-      transition
+        relative
+        font-medium
+        hover:text-red-600
+        transition
       "
-
     >
+      ❤️ {t("favorites")}
 
-      {
-        favorite
-        ? "❤️ Added to Favorites"
-        : "🤍 Add to Favorites"
-      }
-
-
-    </button>
-
+      {count > 0 && (
+        <span
+          className="
+            absolute
+            -top-3
+            -right-4
+            bg-red-600
+            text-white
+            text-xs
+            w-5
+            h-5
+            rounded-full
+            flex
+            items-center
+            justify-center
+          "
+        >
+          {count}
+        </span>
+      )}
+    </Link>
   );
-
 }
