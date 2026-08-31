@@ -1,77 +1,85 @@
+ 
 import { supabase } from "../lib/supabase";
-
-
 
 // ======================================================
 // Product Types
 // ======================================================
 
-type ProductWithCategory = {
-  category?: {
-    id?: number;
-    name?: string | null;
-    name_ar?: string | null;
-  } | null;
-
-  categories?: {
-    id?: number;
-    name?: string | null;
-    name_ar?: string | null;
-  } | null;
-
+export type ProductCategory = {
+  id?: number;
   name?: string | null;
   name_ar?: string | null;
+};
 
-  category?: string | null;
+export type ProductWithCategory = {
+  id: number;
+  model_number: string;
+
+  name: string;
+  name_ar?: string | null;
+
+  category: string;
   category_ar?: string | null;
+  category_id?: number | null;
+
+  description?: string | null;
+  description_ar?: string | null;
+
+  price: number;
+  stock?: number | null;
+  status?: boolean | null;
+  is_active?: boolean | null;
+
+  image_url: string | null;
+  min_order: number;
+
+  created_at?: string | null;
+
+  categories?: ProductCategory | null;
 
   [key: string]: any;
 };
 
 
-
 // ======================================================
 // Normalize Product
-// Convert categories.name_ar -> category_ar
+// Convert categories.name / categories.name_ar
+// into category / category_ar
 // ======================================================
 
 function normalizeProduct(
   product: ProductWithCategory
-) {
+): ProductWithCategory {
 
   const categoryRelation =
-    product.categories ||
-    product.category;
+    product.categories;
 
   const categoryName =
-    typeof categoryRelation === "object" &&
-    categoryRelation !== null
-      ? categoryRelation.name || null
-      : typeof product.category === "string"
-        ? product.category
-        : null;
+    categoryRelation &&
+    typeof categoryRelation === "object"
+      ? categoryRelation.name
+      : null;
 
   const categoryNameAr =
-    typeof categoryRelation === "object" &&
-    categoryRelation !== null
-      ? categoryRelation.name_ar || null
-      : product.category_ar || null;
+    categoryRelation &&
+    typeof categoryRelation === "object"
+      ? categoryRelation.name_ar
+      : null;
 
   return {
     ...product,
 
     category:
-      typeof product.category === "string"
-        ? product.category
-        : categoryName,
+      product.category ||
+      categoryName ||
+      "",
 
     category_ar:
-      categoryNameAr,
-
+      product.category_ar ||
+      categoryNameAr ||
+      null,
   };
-
 }
-
 
 
 // ======================================================
@@ -80,16 +88,14 @@ function normalizeProduct(
 
 function normalizeProducts(
   products: ProductWithCategory[] | null
-) {
+): ProductWithCategory[] {
 
   return (
     products || []
   ).map(
     normalizeProduct
   );
-
 }
-
 
 
 // ======================================================
@@ -147,7 +153,7 @@ export async function getProducts(
         )
         `,
         {
-          count: "exact"
+          count: "exact",
         }
       )
       .eq(
@@ -156,10 +162,9 @@ export async function getProducts(
       );
 
 
-
-  // ==========================
+  // ====================================================
   // Search
-  // ==========================
+  // ====================================================
 
   if (
     search &&
@@ -170,7 +175,6 @@ export async function getProducts(
       search
         .trim()
         .replace(/\s+/g, " ");
-
 
     query =
       query.or(
@@ -188,17 +192,15 @@ export async function getProducts(
         cleanSearch +
         "%"
       );
-
   }
 
 
-
-  // ==========================
+  // ====================================================
   // Filters
-  // ==========================
+  // ====================================================
 
   if (
-    filters?.category_id
+    filters?.category_id !== undefined
   ) {
 
     query =
@@ -206,9 +208,7 @@ export async function getProducts(
         "category_id",
         filters.category_id
       );
-
   }
-
 
 
   if (
@@ -220,9 +220,7 @@ export async function getProducts(
         "status",
         filters.status
       );
-
   }
-
 
 
   if (
@@ -234,9 +232,7 @@ export async function getProducts(
         "price",
         filters.min_price
       );
-
   }
-
 
 
   if (
@@ -248,32 +244,29 @@ export async function getProducts(
         "price",
         filters.max_price
       );
-
   }
 
 
-
-  // ==========================
+  // ====================================================
   // Execute
-  // ==========================
+  // ====================================================
 
   const {
     data,
     error,
-    count
+    count,
   } =
     await query
       .order(
         "id",
         {
-          ascending: false
+          ascending: false,
         }
       )
       .range(
         from,
         to
       );
-
 
 
   if (error) {
@@ -283,13 +276,10 @@ export async function getProducts(
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
-
 
 
   return {
@@ -300,12 +290,9 @@ export async function getProducts(
       ),
 
     total:
-      count || 0
-
+      count || 0,
   };
-
 }
-
 
 
 // ======================================================
@@ -319,7 +306,7 @@ export async function getProductById(
 
   const {
     data,
-    error
+    error,
   } =
     await supabase
       .from("products")
@@ -378,7 +365,6 @@ export async function getProductById(
       .single();
 
 
-
   if (error) {
 
     console.error(
@@ -386,21 +372,16 @@ export async function getProductById(
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
-
 
 
   return normalizeProduct(
     data as ProductWithCategory
   );
-
 }
-
 
 
 // ======================================================
@@ -416,7 +397,7 @@ export async function getSimilarProducts(
 
   const {
     data,
-    error
+    error,
   } =
     await supabase
       .from("products")
@@ -460,7 +441,6 @@ export async function getSimilarProducts(
       );
 
 
-
   if (error) {
 
     console.error(
@@ -468,25 +448,20 @@ export async function getSimilarProducts(
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
-
 
 
   return normalizeProducts(
     data as ProductWithCategory[] | null
   );
-
 }
 
 
-
 // ======================================================
-// Create product
+// Create Product
 // ======================================================
 
 export async function createProduct(
@@ -514,7 +489,7 @@ export async function createProduct(
 
   const {
     data,
-    error
+    error,
   } =
     await supabase
       .from("products")
@@ -525,7 +500,6 @@ export async function createProduct(
       .single();
 
 
-
   if (error) {
 
     console.error(
@@ -533,23 +507,18 @@ export async function createProduct(
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
 
 
-
   return data;
-
 }
 
 
-
 // ======================================================
-// Update product
+// Update Product
 // ======================================================
 
 export async function updateProduct(
@@ -578,7 +547,7 @@ export async function updateProduct(
 
   const {
     data,
-    error
+    error,
   } =
     await supabase
       .from("products")
@@ -593,7 +562,6 @@ export async function updateProduct(
       .single();
 
 
-
   if (error) {
 
     console.error(
@@ -601,23 +569,18 @@ export async function updateProduct(
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
 
 
-
   return data;
-
 }
 
 
-
 // ======================================================
-// Delete product
+// Delete Product
 // ======================================================
 
 export async function deleteProduct(
@@ -625,7 +588,7 @@ export async function deleteProduct(
 ) {
 
   const {
-    error
+    error,
   } =
     await supabase
       .from("products")
@@ -636,7 +599,6 @@ export async function deleteProduct(
       );
 
 
-
   if (error) {
 
     console.error(
@@ -644,19 +606,14 @@ export async function deleteProduct(
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
 
 
-
   return true;
-
 }
-
 
 
 // ======================================================
@@ -669,7 +626,7 @@ export async function getFeaturedProducts(
 
   const {
     data,
-    error
+    error,
   } =
     await supabase
       .from("products")
@@ -708,7 +665,6 @@ export async function getFeaturedProducts(
       );
 
 
-
   if (error) {
 
     console.error(
@@ -716,21 +672,16 @@ export async function getFeaturedProducts(
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
-
 
 
   return normalizeProducts(
     data as ProductWithCategory[] | null
   );
-
 }
-
 
 
 // ======================================================
@@ -743,7 +694,7 @@ export async function getNewArrivals(
 
   const {
     data,
-    error
+    error,
   } =
     await supabase
       .from("products")
@@ -776,13 +727,12 @@ export async function getNewArrivals(
       .order(
         "created_at",
         {
-          ascending: false
+          ascending: false,
         }
       )
       .limit(
         limit
       );
-
 
 
   if (error) {
@@ -792,21 +742,16 @@ export async function getNewArrivals(
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
-
 
 
   return normalizeProducts(
     data as ProductWithCategory[] | null
   );
-
 }
-
 
 
 // ======================================================
@@ -817,7 +762,7 @@ export async function getCategories() {
 
   const {
     data,
-    error
+    error,
   } =
     await supabase
       .from("categories")
@@ -831,10 +776,9 @@ export async function getCategories() {
       .order(
         "name",
         {
-          ascending: true
+          ascending: true,
         }
       );
-
 
 
   if (error) {
@@ -844,15 +788,12 @@ export async function getCategories() {
       error
     );
 
-
     throw new Error(
       error.message
     );
-
   }
 
 
-
   return data || [];
-
 }
+ 

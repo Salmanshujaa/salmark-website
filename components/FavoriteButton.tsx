@@ -1,70 +1,183 @@
+ 
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
 
-export default function FavoriteButton() {
-  const [count, setCount] = useState(0);
+interface FavoriteButtonProps {
+  productId: number;
+}
 
-  const t = useTranslations("navbar");
+export default function FavoriteButton({
+  productId,
+}: FavoriteButtonProps) {
+
+  const [isFavorite, setIsFavorite] =
+    useState(false);
+
+  const [mounted, setMounted] =
+    useState(false);
+
+
+  // ====================================================
+  // Load favorite state
+  // ====================================================
 
   useEffect(() => {
-    function updateFavorites() {
-      const favorites = JSON.parse(
-        localStorage.getItem("favorites") || "[]"
+
+    setMounted(true);
+
+    try {
+
+      const stored =
+        localStorage.getItem("favorites");
+
+      const favorites: number[] =
+        stored
+          ? JSON.parse(stored)
+          : [];
+
+      setIsFavorite(
+        favorites.includes(productId)
       );
 
-      setCount(favorites.length);
+    } catch (error) {
+
+      console.error(
+        "FAVORITES LOAD ERROR:",
+        error
+      );
+
+      setIsFavorite(false);
+
     }
 
-    updateFavorites();
+  }, [productId]);
 
-    window.addEventListener(
-      "favoritesUpdated",
-      updateFavorites
+
+  // ====================================================
+  // Toggle favorite
+  // ====================================================
+
+  function toggleFavorite() {
+
+    try {
+
+      const stored =
+        localStorage.getItem("favorites");
+
+      let favorites: number[] =
+        stored
+          ? JSON.parse(stored)
+          : [];
+
+
+      if (
+        favorites.includes(productId)
+      ) {
+
+        favorites =
+          favorites.filter(
+            (id) =>
+              id !== productId
+          );
+
+        setIsFavorite(false);
+
+      } else {
+
+        favorites = [
+          ...favorites,
+          productId,
+        ];
+
+        setIsFavorite(true);
+
+      }
+
+
+      localStorage.setItem(
+        "favorites",
+        JSON.stringify(favorites)
+      );
+
+
+      // Notify other components
+      window.dispatchEvent(
+        new Event("favoritesUpdated")
+      );
+
+    } catch (error) {
+
+      console.error(
+        "FAVORITES TOGGLE ERROR:",
+        error
+      );
+
+    }
+
+  }
+
+
+  // ====================================================
+  // Prevent hydration mismatch
+  // ====================================================
+
+  if (!mounted) {
+
+    return (
+      <button
+        type="button"
+        aria-label="Favorite"
+        className="
+          w-12
+          h-12
+          rounded-full
+          border
+          flex
+          items-center
+          justify-center
+          text-xl
+        "
+      >
+        ♡
+      </button>
     );
 
-    return () => {
-      window.removeEventListener(
-        "favoritesUpdated",
-        updateFavorites
-      );
-    };
-  }, []);
+  }
+
 
   return (
-    <Link
-      href="/favorites"
+
+    <button
+      type="button"
+      onClick={toggleFavorite}
+      aria-label={
+        isFavorite
+          ? "Remove from favorites"
+          : "Add to favorites"
+      }
+      aria-pressed={isFavorite}
       className="
-        relative
-        font-medium
-        hover:text-red-600
+        w-12
+        h-12
+        rounded-full
+        border
+        flex
+        items-center
+        justify-center
+        text-2xl
         transition
+        hover:bg-gray-100
       "
     >
-      ❤️ {t("favorites")}
 
-      {count > 0 && (
-        <span
-          className="
-            absolute
-            -top-3
-            -right-4
-            bg-red-600
-            text-white
-            text-xs
-            w-5
-            h-5
-            rounded-full
-            flex
-            items-center
-            justify-center
-          "
-        >
-          {count}
-        </span>
-      )}
-    </Link>
+      {isFavorite
+        ? "♥"
+        : "♡"}
+
+    </button>
+
   );
+
 }
+ 
