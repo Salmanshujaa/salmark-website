@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
@@ -43,36 +44,29 @@ export default function QuotePage() {
   );
 
   return (
-    <main className="max-w-7xl mx-auto p-10">
-
-      <h1 className="text-4xl font-bold mb-8">
+    <main className="mx-auto max-w-7xl p-10">
+      <h1 className="mb-8 text-4xl font-bold">
         {t("title")}
       </h1>
 
       {items.length === 0 ? (
-        <div className="text-center py-20">
-
+        <div className="py-20 text-center">
           <h2 className="text-2xl font-bold">
             {t("empty")}
           </h2>
 
           <Link
             href="/products"
-            className="inline-block mt-6 bg-black text-white px-6 py-3 rounded-lg"
+            className="mt-6 inline-block rounded-lg bg-black px-6 py-3 text-white"
           >
             {t("browseProducts")}
           </Link>
-
         </div>
       ) : (
         <>
-
           <div className="overflow-x-auto">
-
             <table className="w-full border border-gray-300">
-
               <thead className="bg-gray-100">
-
                 <tr>
                   <th className="border p-3">{t("image")}</th>
                   <th className="border p-3">{t("model")}</th>
@@ -82,27 +76,26 @@ export default function QuotePage() {
                   <th className="border p-3">{t("lineTotal")}</th>
                   <th className="border p-3">{t("action")}</th>
                 </tr>
-
               </thead>
 
               <tbody>
-
                 {items.map((item) => (
-
                   <tr key={item.id}>
-
                     <td className="border p-2 text-center">
-
                       {item.image_url ? (
-                        <img
-                          src={item.image_url}
-                          alt={item.name}
-                          className="w-20 h-20 object-cover rounded mx-auto"
-                        />
+                        <div className="relative mx-auto h-20 w-20">
+                          <Image
+                            src={item.image_url}
+                            alt={item.name}
+                            fill
+                            sizes="80px"
+                            loading="lazy"
+                            className="rounded object-cover"
+                          />
+                        </div>
                       ) : (
                         t("noImage")
                       )}
-
                     </td>
 
                     <td className="border p-3">
@@ -110,22 +103,18 @@ export default function QuotePage() {
                     </td>
 
                     <td className="border p-3">
-
                       <div>
-
                         <div className="font-semibold">
                           {item.name}
                         </div>
 
                         <Link
                           href={`/products/${item.id}`}
-                          className="text-blue-600 text-sm"
+                          className="text-sm text-blue-600"
                         >
                           {t("viewProduct")}
                         </Link>
-
                       </div>
-
                     </td>
 
                     <td className="border p-3">
@@ -133,17 +122,17 @@ export default function QuotePage() {
                     </td>
 
                     <td className="border p-3">
-
                       <div className="flex items-center gap-2">
-
                         <button
-                          className="border px-3 rounded"
+                          type="button"
+                          className="rounded border px-3"
                           onClick={() => {
                             if (item.quantity > 1) {
                               updateQuantity(
                                 item.id,
                                 item.quantity - 1
                               );
+                              loadQuote();
                             }
                           }}
                         >
@@ -154,29 +143,32 @@ export default function QuotePage() {
                           type="number"
                           min={1}
                           value={item.quantity}
-                          onChange={(e) =>
-                            updateQuantity(
-                              item.id,
-                              Number(e.target.value)
-                            )
-                          }
-                          className="border rounded w-20 text-center"
+                          onChange={(e) => {
+                            const quantity = Math.max(
+                              1,
+                              Number(e.target.value) || 1
+                            );
+
+                            updateQuantity(item.id, quantity);
+                            loadQuote();
+                          }}
+                          className="w-20 rounded border text-center"
                         />
 
                         <button
-                          className="border px-3 rounded"
-                          onClick={() =>
+                          type="button"
+                          className="rounded border px-3"
+                          onClick={() => {
                             updateQuantity(
                               item.id,
                               item.quantity + 1
-                            )
-                          }
+                            );
+                            loadQuote();
+                          }}
                         >
                           +
                         </button>
-
                       </div>
-
                     </td>
 
                     <td className="border p-3 font-bold">
@@ -184,28 +176,24 @@ export default function QuotePage() {
                     </td>
 
                     <td className="border p-3">
-
                       <button
-                        onClick={() => removeFromQuote(item.id)}
+                        type="button"
+                        onClick={() => {
+                          removeFromQuote(item.id);
+                          loadQuote();
+                        }}
                         className="text-red-600 hover:underline"
                       >
                         {t("remove")}
                       </button>
-
                     </td>
-
                   </tr>
-
                 ))}
-
               </tbody>
-
             </table>
-
           </div>
 
-          <div className="mt-8 border rounded-xl p-6 bg-gray-50">
-
+          <div className="mt-8 rounded-xl border bg-gray-50 p-6">
             <div className="flex justify-between py-2">
               <span>{t("totalProducts")}</span>
               <strong>{items.length}</strong>
@@ -216,29 +204,24 @@ export default function QuotePage() {
               <strong>{totalQty}</strong>
             </div>
 
-            <div className="flex justify-between py-2 text-2xl font-bold border-t mt-3 pt-3">
+            <div className="mt-3 flex justify-between border-t pt-3 text-2xl font-bold">
               <span>{t("grandTotal")}</span>
               <span>${grandTotal.toFixed(2)}</span>
             </div>
 
             <div className="mt-8">
-
               <Link
                 href="/products"
-                className="border px-6 py-3 rounded-lg"
+                className="rounded-lg border px-6 py-3"
               >
                 {t("continueShopping")}
               </Link>
-
             </div>
-
           </div>
 
           <QuoteForm />
-
         </>
       )}
-
     </main>
   );
 }

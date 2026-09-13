@@ -13,153 +13,140 @@
   },
 
   "home": {
-  "eyebrow": "Wholesale Jewelry & Accessories",
-  "title": "Premium Jewelry From China To The World",
-  "description": "Discover 2000+ jewelry designs with wholesale prices, factory supply, and worldwide shipping solutions.",
-  "browse": "Browse Products",
-  "quote": "Request Quote",
-  "categories": "Explore Categories",
-  "popular": "🔥 Most Popular",
-  "newArrivals": "✨ New Arrivals",
-  "latest": "Latest Products"
-},
+    "eyebrow": "Wholesale Jewelry & Accessories",
+    "title": "Premium Jewelry From China To The World",
+    "description": "Discover 2000+ jewelry designs with wholesale prices, factory supply, and worldwide shipping solutions.",
+    "browse": "Browse Products",
+    "quote": "Request Quote",
+    "categories": "Explore Categories",
+    "popular": "🔥 Most Popular",
+    "newArrivals": "✨ New Arrivals",
+    "latest": "Latest Products"
+  },
 
   "footer": {
-  "description": "منصة B2B عالمية للجملة في مجال المجوهرات والإكسسوارات",
-  "quickLinks": "روابط سريعة",
-  "contact": "تواصل معنا",
-  "email": "البريد الإلكتروني",
-  "home": "الرئيسية",
-  "products": "المنتجات",
-  "categories": "الأقسام",
-  "about": "عن SALMARK",
-  "contactLink": "تواصل معنا",
-  "copyright": "© 2026 SALMARK. جميع الحقوق محفوظة."
-},
+    "description": "Global B2B wholesale platform for jewelry and accessories",
+    "quickLinks": "Quick Links",
+    "contact": "Contact Us",
+    "email": "Email",
+    "home": "Home",
+    "products": "Products",
+    "categories": "Categories",
+    "about": "About SALMARK",
+    "contactLink": "Contact Us",
+    "copyright": "© 2026 SALMARK. All rights reserved."
+  },
 
-"productCard": {
-  "noImage": "No Image",
-  "model": "Model",
-  "wholesalePrice": "Wholesale Price",
-  "moq": "MOQ",
-  "pcs": "pcs",
-  "view": "View",
-  "quote": "Quote"
-},
+  "productCard": {
+    "noImage": "No Image",
+    "model": "Model",
+    "wholesalePrice": "Wholesale Price",
+    "moq": "MOQ",
+    "pcs": "pcs",
+    "view": "View",
+    "quote": "Quote"
+  },
 
-"productsPage": {
-  "title": "Products",
-  "description": "Browse our wholesale jewelry and accessories.",
-  "search": "Search product...",
-  "allCategories": "All Categories",
-  "minPrice": "Min Price",
-  "maxPrice": "Max Price",
-  "filter": "Filter",
-  "noProducts": "No products found",
-  "tryAnother": "Try another search or filter.",
-  "previous": "Previous",
-  "next": "Next",
-  "page": "Page",
-  "of": "of"
-},
+  "productsPage": {
+    "title": "Products",
+    "description": "Browse our wholesale jewelry and accessories.",
+    "search": "Search product...",
+    "allCategories": "All Categories",
+    "minPrice": "Min Price",
+    "maxPrice": "Max Price",
+    "filter": "Filter",
+    "noProducts": "No products found",
+    "tryAnother": "Try another search or filter.",
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page",
+    "of": "of"
+  },
 
-"productDetails": {
-  "model": "Model",
-  "wholesalePrice": "Wholesale Price",
-  "minimumOrder": "Minimum Order",
-  "pcs": "pcs",
-  "supply": "Supply",
-  "factory": "Factory",
-  "description": "Description",
-  "specifications": "Specifications",
-  "availableColorsModels": "Available Colors & Models"
-} ,
+  "productDetails": {
+    "home": "Home",
+    "model": "Model",
+    "modelNumber": "Model Number",
+    "wholesalePrice": "Wholesale Price",
+    "minimumOrder": "Minimum Order",
+    "pcs": "pcs",
+    "pieces": "pieces",
+    "supply": "Supply",
+    "factory": "Factory",
+    "description": "Description",
+    "specifications": "Specifications",
+    "availableColorsModels": "Available Colors & Models",
+    "youMayAlsoLike": "You May Also Like",
+    "attributes": "Attributes",
+    "variants": "Variants",
+    "stock": "Stock"
+  },
 
-"quotePage": {
-  "title": "Quote Invoice",
-  "empty": "Your Quote is Empty",
-  "browseProducts": "Browse Products",
-  "image": "Image",
-  "model": "Model",
-  "product": "Product",
-  "unitPrice": "Unit Price",
-  "quantity": "Quantity",
-  "lineTotal": "Line Total",
-  "action": "Action",
-  "noImage": "No Image",
-  "viewProduct": "View Product",
-  "remove": "Remove",
-  "totalProducts": "Total Products",
-  "totalQuantity": "Total Quantity",
-  "grandTotal": "Grand Total",
-  "continueShopping": "Continue Shopping"
-},
+  "quotePage": {
+    "title": "Quote Invoice",
+    "empty": "Your Quote is Empty",
+    "browseProducts": "Browse Products",
+    "image": "Image",
+    "model": "Model",
+    "product": "Product",
+    "unitPrice": "Unit Price",
+    "quantity": "Quantity",
+    "lineTotal": "Line Total",
+    "action": "Action",
+    "noImage": "No Image",
+    "viewProduct": "View Product",
+    "remove": "Remove",
+    "totalProducts": "Total Products",
+    "totalQuantity": "Total Quantity",
+    "grandTotal": "Grand Total",
+    "continueShopping": "Continue Shopping"
+  },
 
+  "quoteForm": {
+    "customerInformation": "Customer Information",
+    "fullName": "Full Name *",
+    "companyName": "Company Name",
+    "whatsapp": "WhatsApp Number *",
+    "email": "Email (Optional)",
+    "notes": "Notes",
+    "submitting": "Submitting...",
+    "submitRequest": "Submit Request",
+    "requiredFields": "Please fill all required fields.",
+    "emptyQuote": "Your quote is empty.",
+    "success": "Request submitted successfully.",
+    "failed": "Failed to submit request."
+  },
 
-"quoteForm": {
-  "customerInformation": "Customer Information",
-  "fullName": "Full Name *",
-  "companyName": "Company Name",
-  "whatsapp": "WhatsApp Number *",
-  "email": "Email (Optional)",
-  "notes": "Notes",
-  "submitting": "Submitting...",
-  "submitRequest": "Submit Request",
-  "requiredFields": "Please fill all required fields.",
-  "emptyQuote": "Your quote is empty.",
-  "success": "Request submitted successfully.",
-  "failed": "Failed to submit request."
-},
+  "categoriesPage": {
+    "title": "Categories",
+    "description": "Explore our wholesale jewelry collections.",
+    "products": "Products"
+  },
 
-"productDetails": {
-  "model": "Model",
-  "wholesalePrice": "Wholesale Price",
-  "minimumOrder": "Minimum Order",
-  "pcs": "pcs",
-  "supply": "Supply",
-  "factory": "Factory",
-  "description": "Description",
-  "specifications": "Specifications",
-  "availableColorsModels": "Available Colors & Models",
-"youMayAlsoLike": "You May Also Like"
+  "aboutPage": {
+    "title": "About SALMARK",
+    "description": "SALMARK is a global B2B wholesale platform specialized in jewelry and accessories. We connect international buyers with reliable manufacturers in China, offering thousands of designs, competitive wholesale prices, and worldwide shipping solutions.",
+    "designsTitle": "2000+ Designs",
+    "designsDescription": "Ready wholesale jewelry models.",
+    "factoryTitle": "Factory Direct",
+    "factoryDescription": "Direct sourcing from China suppliers.",
+    "shippingTitle": "Global Shipping",
+    "shippingDescription": "Serving worldwide businesses."
+  },
 
+  "contactPage": {
+    "title": "Contact SALMARK",
+    "description": "For wholesale inquiries and business cooperation, contact us:",
+    "email": "Email",
+    "whatsapp": "WhatsApp"
+  },
 
-},
-
-
-"categoriesPage": {
-  "title": "Categories",
-  "description": "Explore our wholesale jewelry collections.",
-  "products": "Products"
-},
-
-
-"aboutPage": {
-  "title": "About SALMARK",
-  "description": "SALMARK is a global B2B wholesale platform specialized in jewelry and accessories. We connect international buyers with reliable manufacturers in China, offering thousands of designs, competitive wholesale prices, and worldwide shipping solutions.",
-  "designsTitle": "2000+ Designs",
-  "designsDescription": "Ready wholesale jewelry models.",
-  "factoryTitle": "Factory Direct",
-  "factoryDescription": "Direct sourcing from China suppliers.",
-  "shippingTitle": "Global Shipping",
-  "shippingDescription": "Serving worldwide businesses."
-},
-
-"contactPage": {
-  "title": "Contact SALMARK",
-  "description": "For wholesale inquiries and business cooperation, contact us:",
-  "email": "Email",
-  "whatsapp": "WhatsApp"
-},
-
-"favorites": {
-  "loading": "Loading favorites...",
-  "emptyTitle": "No Favorite Products",
-  "emptyDescription": "Add products to your favorites.",
-  "model": "Model:",
-  "view": "View",
-  "remove": "Remove"
-}
-
-
+  "favorites": {
+    "loading": "Loading favorites...",
+    "emptyTitle": "No Favorite Products",
+    "emptyDescription": "Add products to your favorites.",
+    "model": "Model:",
+    "view": "View",
+    "remove": "Remove"
+  }
 }

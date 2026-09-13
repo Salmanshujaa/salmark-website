@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -42,14 +43,12 @@ export default function ProductCard({
   // ==============================
 
   const productName =
-    locale === "ar" &&
-    product.name_ar
+    locale === "ar" && product.name_ar
       ? product.name_ar
       : product.name;
 
   const productCategory =
-    locale === "ar" &&
-    product.category_ar
+    locale === "ar" && product.category_ar
       ? product.category_ar
       : product.category;
 
@@ -93,12 +92,17 @@ export default function ProductCard({
 
           {product.image_url ? (
 
-            <img
+            <Image
               src={product.image_url}
               alt={productName}
+              fill
+              sizes="
+                (max-width: 639px) 50vw,
+                (max-width: 1023px) 33vw,
+                25vw
+              "
+              loading="lazy"
               className="
-                w-full
-                h-full
                 object-cover
                 group-hover:scale-105
                 transition

@@ -49,6 +49,100 @@ interface SortableImageProps {
   onPreview: (image: ProductImage) => void;
 }
 
+/* =========================================================
+   IMAGE OPTIMIZATION
+   ========================================================= */
+
+/**
+ * Creates an optimized Supabase Storage image URL.
+ *
+ * IMPORTANT:
+ * - Grid images use a small 500px version.
+ * - Preview uses a larger 1400px version.
+ * - The original URL is preserved for editing.
+ *
+ * If the URL is not a Supabase Storage public URL,
+ * the original URL is returned unchanged.
+ */
+function getSupabaseImageUrl(
+  url: string,
+  width: number,
+  quality: number
+): string {
+  if (!url) {
+    return url;
+  }
+
+  try {
+    const parsed = new URL(url);
+
+    const publicStorageMarker =
+      "/storage/v1/object/public/";
+
+    if (
+      !parsed.pathname.includes(
+        publicStorageMarker
+      )
+    ) {
+      return url;
+    }
+
+    const renderPath =
+      parsed.pathname.replace(
+        publicStorageMarker,
+        "/storage/v1/render/image/public/"
+      );
+
+    parsed.pathname = renderPath;
+
+    parsed.searchParams.set(
+      "width",
+      width.toString()
+    );
+
+    parsed.searchParams.set(
+      "quality",
+      quality.toString()
+    );
+
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
+
+/**
+ * Small image used by the admin grid.
+ *
+ * This prevents the browser from loading the
+ * full-resolution product original for every card.
+ */
+function getThumbnailUrl(url: string): string {
+  return getSupabaseImageUrl(
+    url,
+    500,
+    70
+  );
+}
+
+/**
+ * Larger image used only inside the preview modal.
+ *
+ * Still much smaller than loading a huge original
+ * when the original image is very large.
+ */
+function getPreviewUrl(url: string): string {
+  return getSupabaseImageUrl(
+    url,
+    1400,
+    80
+  );
+}
+
+/* =========================================================
+   SORTABLE IMAGE CARD
+   ========================================================= */
+
 function SortableImageCard({
   image,
   index,
@@ -70,9 +164,13 @@ function SortableImageCard({
   });
 
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Transform.toString(
+      transform
+    ),
     transition,
-    zIndex: isDragging ? 50 : undefined,
+    zIndex: isDragging
+      ? 50
+      : undefined,
   };
 
   return (
@@ -95,7 +193,9 @@ function SortableImageCard({
         }
       `}
     >
-      {/* IMAGE */}
+      {/* =================================================
+          IMAGE
+      ================================================= */}
 
       <div
         className="
@@ -107,11 +207,17 @@ function SortableImageCard({
           active:cursor-grabbing
         "
         {...listeners}
-        onClick={() => onPreview(image)}
+        onClick={() =>
+          onPreview(image)
+        }
       >
         <img
-          src={image.url}
+          src={getThumbnailUrl(
+            image.url
+          )}
           alt="Product image"
+          loading="lazy"
+          decoding="async"
           className="
             h-full
             w-full
@@ -121,6 +227,8 @@ function SortableImageCard({
             group-hover:scale-105
           "
         />
+
+        {/* IMAGE NUMBER */}
 
         <span
           className="
@@ -142,6 +250,8 @@ function SortableImageCard({
           {index + 1}
         </span>
 
+        {/* COVER */}
+
         {image.is_cover && (
           <span
             className="
@@ -161,6 +271,8 @@ function SortableImageCard({
             ⭐ Cover
           </span>
         )}
+
+        {/* DRAG HINT */}
 
         <div
           className="
@@ -183,7 +295,9 @@ function SortableImageCard({
         </div>
       </div>
 
-      {/* INFO */}
+      {/* =================================================
+          INFO
+      ================================================= */}
 
       <div className="p-3">
         <div
@@ -211,7 +325,9 @@ function SortableImageCard({
           )}
         </div>
 
-        {/* ACTIONS */}
+        {/* =================================================
+            ACTIONS
+        ================================================= */}
 
         <div
           className="
@@ -224,7 +340,9 @@ function SortableImageCard({
 
           <button
             type="button"
-            onClick={() => onEdit(image)}
+            onClick={() =>
+              onEdit(image)
+            }
             disabled={loading}
             className="
               rounded-lg
@@ -247,7 +365,9 @@ function SortableImageCard({
           {!image.is_cover ? (
             <button
               type="button"
-              onClick={() => onCover(image.id)}
+              onClick={() =>
+                onCover(image.id)
+              }
               disabled={loading}
               className="
                 rounded-lg
@@ -288,7 +408,9 @@ function SortableImageCard({
           {!image.is_cover && (
             <button
               type="button"
-              onClick={() => onDelete(image.id)}
+              onClick={() =>
+                onDelete(image.id)
+              }
               disabled={loading}
               className="
                 col-span-2
@@ -314,19 +436,25 @@ function SortableImageCard({
   );
 }
 
+/* =========================================================
+   MAIN COMPONENT
+   ========================================================= */
+
 export default function ProductMediaManager({
   productId,
   media = [],
 }: Props) {
-  const [images, setImages] = useState<ProductImage[]>(
-    [...media].sort(
-      (a, b) =>
-        (a.sortorder ?? 0) -
-        (b.sortorder ?? 0)
-    )
-  );
+  const [images, setImages] =
+    useState<ProductImage[]>(
+      [...media].sort(
+        (a, b) =>
+          (a.sortorder ?? 0) -
+          (b.sortorder ?? 0)
+      )
+    );
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] =
+    useState(false);
 
   const [selectedFiles, setSelectedFiles] =
     useState<File[]>([]);
@@ -340,28 +468,38 @@ export default function ProductMediaManager({
   const [previewImage, setPreviewImage] =
     useState<ProductImage | null>(null);
 
-  // ============================================
-  // DRAG END
-  // ============================================
+  /* =======================================================
+     DRAG END
+  ======================================================= */
 
   async function handleDragEnd(
     event: DragEndEvent
   ) {
     const { active, over } = event;
 
-    if (!over || active.id === over.id) {
+    if (
+      !over ||
+      active.id === over.id
+    ) {
       return;
     }
 
-    const oldIndex = images.findIndex(
-      (image) => image.id === active.id
-    );
+    const oldIndex =
+      images.findIndex(
+        (image) =>
+          image.id === active.id
+      );
 
-    const newIndex = images.findIndex(
-      (image) => image.id === over.id
-    );
+    const newIndex =
+      images.findIndex(
+        (image) =>
+          image.id === over.id
+      );
 
-    if (oldIndex === -1 || newIndex === -1) {
+    if (
+      oldIndex === -1 ||
+      newIndex === -1
+    ) {
       return;
     }
 
@@ -380,7 +518,9 @@ export default function ProductMediaManager({
 
       await updateProductMediaOrder(
         productId,
-        reordered.map((image) => image.id)
+        reordered.map(
+          (image) => image.id
+        )
       );
     } catch (error: unknown) {
       console.error(
@@ -394,17 +534,21 @@ export default function ProductMediaManager({
           : "Failed to save image order."
       );
 
-      setImages(previousImages);
+      setImages(
+        previousImages
+      );
     } finally {
       setLoading(false);
     }
   }
 
-  // ============================================
-  // DELETE
-  // ============================================
+  /* =======================================================
+     DELETE
+  ======================================================= */
 
-  async function handleDelete(id: number) {
+  async function handleDelete(
+    id: number
+  ) {
     const confirmed = confirm(
       "Are you sure you want to delete this image?"
     );
@@ -420,7 +564,8 @@ export default function ProductMediaManager({
 
       setImages((previous) =>
         previous.filter(
-          (image) => image.id !== id
+          (image) =>
+            image.id !== id
         )
       );
     } catch (error: unknown) {
@@ -439,23 +584,28 @@ export default function ProductMediaManager({
     }
   }
 
-  // ============================================
-  // UPLOAD
-  // ============================================
+  /* =======================================================
+     UPLOAD
+  ======================================================= */
 
   function handleUpload(
     e: React.ChangeEvent<HTMLInputElement>
   ) {
     const files = e.target.files;
 
-    if (!files || files.length === 0) {
+    if (
+      !files ||
+      files.length === 0
+    ) {
       return;
     }
 
-    const selected = Array.from(files);
+    const selected =
+      Array.from(files);
 
     if (
-      images.length + selected.length >
+      images.length +
+        selected.length >
       10
     ) {
       alert(
@@ -467,16 +617,19 @@ export default function ProductMediaManager({
       return;
     }
 
-    setSelectedFiles(selected);
+    setSelectedFiles(
+      selected
+    );
+
     setEditingImageId(null);
     setShowEditor(true);
 
     e.target.value = "";
   }
 
-  // ============================================
-  // UPLOAD EDITED IMAGES
-  // ============================================
+  /* =======================================================
+     UPLOAD EDITED IMAGES
+  ======================================================= */
 
   async function uploadEditedImages(
     files: File[]
@@ -484,21 +637,26 @@ export default function ProductMediaManager({
     try {
       setLoading(true);
 
-      const formData = new FormData();
+      const formData =
+        new FormData();
 
       formData.append(
         "product_id",
         productId.toString()
       );
 
-      files.forEach((file) => {
-        formData.append(
-          "images",
-          file
-        );
-      });
+      files.forEach(
+        (file) => {
+          formData.append(
+            "images",
+            file
+          );
+        }
+      );
 
-      await uploadProductImages(formData);
+      await uploadProductImages(
+        formData
+      );
 
       setShowEditor(false);
       setSelectedFiles([]);
@@ -520,9 +678,9 @@ export default function ProductMediaManager({
     }
   }
 
-  // ============================================
-  // EDIT EXISTING IMAGE
-  // ============================================
+  /* =======================================================
+     EDIT EXISTING IMAGE
+  ======================================================= */
 
   async function handleEditImage(
     image: ProductImage
@@ -530,9 +688,20 @@ export default function ProductMediaManager({
     try {
       setLoading(true);
 
-      const response = await fetch(
-        image.url
-      );
+      /*
+       * IMPORTANT:
+       *
+       * Editing intentionally loads the ORIGINAL image.
+       *
+       * We do NOT use getThumbnailUrl() here because
+       * ImageEditor needs the highest-quality source
+       * available for crop / zoom / rotate / WebP export.
+       *
+       * This request only happens after the admin clicks Edit.
+       */
+
+      const response =
+        await fetch(image.url);
 
       if (!response.ok) {
         throw new Error(
@@ -553,8 +722,14 @@ export default function ProductMediaManager({
         }
       );
 
-      setSelectedFiles([file]);
-      setEditingImageId(image.id);
+      setSelectedFiles([
+        file,
+      ]);
+
+      setEditingImageId(
+        image.id
+      );
+
       setShowEditor(true);
     } catch (error: unknown) {
       console.error(
@@ -572,9 +747,9 @@ export default function ProductMediaManager({
     }
   }
 
-  // ============================================
-  // SAVE EDITED EXISTING IMAGE
-  // ============================================
+  /* =======================================================
+     SAVE EDITED EXISTING IMAGE
+  ======================================================= */
 
   async function saveEditedExistingImage(
     files: File[]
@@ -615,11 +790,13 @@ export default function ProductMediaManager({
     }
   }
 
-  // ============================================
-  // COVER
-  // ============================================
+  /* =======================================================
+     COVER
+  ======================================================= */
 
-  async function makeCover(id: number) {
+  async function makeCover(
+    id: number
+  ) {
     try {
       setLoading(true);
 
@@ -629,11 +806,13 @@ export default function ProductMediaManager({
       );
 
       setImages((previous) =>
-        previous.map((image) => ({
-          ...image,
-          is_cover:
-            image.id === id,
-        }))
+        previous.map(
+          (image) => ({
+            ...image,
+            is_cover:
+              image.id === id,
+          })
+        )
       );
     } catch (error: unknown) {
       console.error(
@@ -651,13 +830,15 @@ export default function ProductMediaManager({
     }
   }
 
-  // ============================================
-  // RENDER
-  // ============================================
+  /* =======================================================
+     RENDER
+  ======================================================= */
 
   return (
     <section className="mt-0">
-      {/* HEADER */}
+      {/* =================================================
+          HEADER
+      ================================================= */}
 
       <div
         className="
@@ -715,9 +896,10 @@ export default function ProductMediaManager({
               text-gray-500
             "
           >
-            Drag images to change their
-            order. The ⭐ Cover image is
-            the main product image.
+            Drag images to change
+            their order. The ⭐ Cover
+            image is the main product
+            image.
           </p>
         </div>
 
@@ -760,7 +942,9 @@ export default function ProductMediaManager({
         )}
       </div>
 
-      {/* PROGRESS */}
+      {/* =================================================
+          PROGRESS
+      ================================================= */}
 
       <div className="mb-6">
         <div
@@ -807,7 +991,9 @@ export default function ProductMediaManager({
         </div>
       </div>
 
-      {/* IMAGE GRID */}
+      {/* =================================================
+          IMAGE GRID
+      ================================================= */}
 
       {images.length > 0 && (
         <DndContext
@@ -820,7 +1006,8 @@ export default function ProductMediaManager({
         >
           <SortableContext
             items={images.map(
-              (image) => image.id
+              (image) =>
+                image.id
             )}
             strategy={
               rectSortingStrategy
@@ -842,10 +1029,18 @@ export default function ProductMediaManager({
                   index
                 ) => (
                   <SortableImageCard
-                    key={image.id}
-                    image={image}
-                    index={index}
-                    loading={loading}
+                    key={
+                      image.id
+                    }
+                    image={
+                      image
+                    }
+                    index={
+                      index
+                    }
+                    loading={
+                      loading
+                    }
                     onEdit={
                       handleEditImage
                     }
@@ -866,7 +1061,9 @@ export default function ProductMediaManager({
         </DndContext>
       )}
 
-      {/* EMPTY */}
+      {/* =================================================
+          EMPTY
+      ================================================= */}
 
       {images.length === 0 && (
         <div
@@ -894,7 +1091,9 @@ export default function ProductMediaManager({
         </div>
       )}
 
-      {/* MAXIMUM */}
+      {/* =================================================
+          MAXIMUM
+      ================================================= */}
 
       {images.length >= 10 && (
         <div
@@ -909,11 +1108,14 @@ export default function ProductMediaManager({
             text-yellow-800
           "
         >
-          ⚠️ Maximum of 10 images reached.
+          ⚠️ Maximum of 10 images
+          reached.
         </div>
       )}
 
-      {/* LOADING */}
+      {/* =================================================
+          LOADING
+      ================================================= */}
 
       {loading && (
         <div
@@ -927,25 +1129,40 @@ export default function ProductMediaManager({
         </div>
       )}
 
-      {/* EDITOR */}
+      {/* =================================================
+          EDITOR
+      ================================================= */}
 
       {showEditor && (
         <ImageEditor
-          files={selectedFiles}
+          files={
+            selectedFiles
+          }
           onComplete={
-            editingImageId !== null
+            editingImageId !==
+            null
               ? saveEditedExistingImage
               : uploadEditedImages
           }
           onCancel={() => {
-            setShowEditor(false);
-            setSelectedFiles([]);
-            setEditingImageId(null);
+            setShowEditor(
+              false
+            );
+
+            setSelectedFiles(
+              []
+            );
+
+            setEditingImageId(
+              null
+            );
           }}
         />
       )}
 
-      {/* PREVIEW */}
+      {/* =================================================
+          PREVIEW
+      ================================================= */}
 
       {previewImage && (
         <div
@@ -974,8 +1191,12 @@ export default function ProductMediaManager({
             }
           >
             <img
-              src={previewImage.url}
+              src={getPreviewUrl(
+                previewImage.url
+              )}
               alt="Product preview"
+              loading="eager"
+              decoding="async"
               className="
                 max-h-[85vh]
                 max-w-full
@@ -988,7 +1209,9 @@ export default function ProductMediaManager({
             <button
               type="button"
               onClick={() =>
-                setPreviewImage(null)
+                setPreviewImage(
+                  null
+                )
               }
               className="
                 absolute
